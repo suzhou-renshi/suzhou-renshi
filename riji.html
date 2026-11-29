@@ -205,6 +205,29 @@
   .phr-item::-webkit-scrollbar{display:none}
   .phr-item b{color:#3c5a78;background:#e9f0f7;border:1px solid #d3e0ee;padding:1px 7px;border-radius:6px;margin-right:6px;font-size:11px;white-space:nowrap}
   .phr-item:first-child{margin-top:0}
+
+  /* ===== 家人健康档案 ===== */
+  .hmain{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow);}
+  .hwho{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .hname{font-size:16px;font-weight:700;color:var(--ink);}
+  .htag{font-size:11.5px;padding:2px 8px;border-radius:6px;background:#f3f1e9;color:#7a6a4f;border:1px solid var(--line);}
+  .hsum{margin-top:10px;font-size:13px;color:#5c6470;line-height:1.8;background:#faf7ef;border-left:3px solid #e8c97a;border-radius:0 8px 8px 0;padding:9px 12px;}
+  .hgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;}
+  @media(max-width:700px){.hgrid{grid-template-columns:1fr;}}
+  .hbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fdfcf9;}
+  .hbox h4{margin:0 0 8px;font-size:12.5px;color:var(--brand);letter-spacing:.6px;}
+  .hitem{padding:9px 0;border-bottom:1px dashed var(--line);font-size:12.5px;line-height:1.75;color:#4c5563;}
+  .hitem:last-child{border-bottom:none;padding-bottom:0;}
+  .hitem .hd{font-weight:700;color:#b36f12;margin-right:7px;}
+  .hkind{font-size:10.5px;background:#eef3f8;color:#4a6b8a;border:1px solid #dce7f1;border-radius:5px;padding:1px 6px;margin-right:6px;}
+  .lab-wrap{overflow-x:auto;margin-top:4px;-webkit-overflow-scrolling:touch;}
+  .lab-t{border-collapse:collapse;width:100%;font-size:11.5px;min-width:540px;}
+  .lab-t th,.lab-t td{border-bottom:1px solid var(--line);padding:6px 5px;text-align:center;white-space:nowrap;}
+  .lab-t th{background:#f7f5f0;color:#7d8794;font-weight:600;}
+  .lab-t td.hi{color:#c0761a;font-weight:700;}
+  .lab-t td.dt{color:#5c6470;font-weight:600;}
+  .hnote{font-size:11.5px;color:#9a8a6e;margin-top:8px;line-height:1.65;}
+  .hempty{font-size:12.5px;color:#9a8a6e;padding:6px 0;}
 </style>
 </head>
 <body>
@@ -262,7 +285,7 @@
     </details>
     <input class="search" id="search" type="text" placeholder="搜索记录内容或标签…">
     <div class="secnav" id="secnav">
-      <a href="#days">日记</a><a href="#summary">总结</a><a href="#sleep">作息</a><a href="#minimal">极简</a><a href="#food">餐厅</a>
+      <a href="#days">日记</a><a href="#summary">总结</a><a href="#sleep">作息</a><a href="#minimal">极简</a><a href="#food">餐厅</a><a href="#health">健康</a>
     </div>
     <div class="nav" id="nav"></div>
   </div>
@@ -308,6 +331,12 @@
     <p class="s-sub">日记里提到过的饭店都在这里汇总：类型、地址、高德导航、每次和谁去。想新增就说「记录饭店 …」。</p>
     <div class="food-stats" id="foodStats"></div>
     <div id="foodList"></div>
+  </section>
+
+  <section class="health" id="health">
+    <h2>家人健康档案</h2>
+    <p class="s-sub">按人一份：症状、检查、指标、就诊记录都归到同一时间线上。就诊后报一句「复诊：日期-医院科室-结论」，我就追加到对应人的档案里。</p>
+    <div class="hmain" id="healthBody"></div>
   </section>
 </div>
 
@@ -610,6 +639,10 @@ const RESTAURANTS = [
     memo:"顺德大排档风格，塔园路有店（津西新天地一带）。" },
   { name:"湖色农家乐", type:"农家乐·湖鲜", area:"苏州·相城 阳澄湖",
     addr:"相城 阳澄湖（清水村一带）",
+    dishGroups:[
+      { g:"尝过的推荐", items:[
+        {n:"清蒸野生桂鱼", note:"不错"}, {n:"牛肉土豆", note:"不错"}, {n:"油焖大香菇", note:"不错"} ] }
+    ],
     visits:[
       { d:"2026-11-29", with:"家人（长辈同行）", note:"中午·农家乐，天气很好" }
     ],
@@ -674,13 +707,80 @@ const MINIMAL = [
   { d:"2026-11-21", text:"开车：手不动、道不变、不加物。" },
   { d:"2026-11-21", text:"少吃：七分饱，忍一口。" },
   { d:"2026-11-21", text:"坐姿：放平腿、不翘腿、不换腿。" },
-  { d:"2026-11-22", text:"饭店：去常店、让店配、不翻单。" }
+  { d:"2026-11-22", text:"饭店：去常店、让店配、不翻单。" },
+  { d:"2026-11-29", text:"不纠结：选店、点菜都不纠结——吃什么不重要，重要的是一家人开开心心。不重要的事不耗时间精力，留给家人、身体、心情。" }
 ];
 function renderMinimal(){
   document.getElementById("minimalList").innerHTML = MINIMAL.map(m=>
     `<div class="mrow"><span class="mdot"></span><span class="mt">${esc(m.text)}</span></div>`).join("");
 }
 renderMinimal();
+
+/* ===== 家人健康档案（对话维护） ===== */
+const HEALTH = [
+  {
+    name:"老爸（钱××）",
+    tags:["眩晕·耳鸣","血脂尿酸需盯"],
+    summary:"2026-11 眩晕复发：躺床上右脑发晕、往右转头就晕；伴右耳耳鸣、影响入睡。血压血糖正常。1月颅脑CT为腔隙灶/缺血灶＋右额叶软化灶（建议结合MR）。血脂尿酸较 2024–2025 年明显下降，当前仅甘油三酯略高。下一步：神经内科。",
+    events:[
+      { d:"2026-11-29", k:"症状", text:"本月眩晕复发：卧床时右脑发晕、向右侧转头即晕；右耳耳鸣（神经性），导致睡不着。血压血糖均好，血脂不算高。" },
+      { d:"2026-01-26", k:"检查", text:"颅脑CT平扫：两侧基底节区及放射冠区斑点状低密度影，右额叶斑片状脑脊液样低密度影；脑室未见扩大，部分脑沟裂池增宽加深；中线居中；双内听道未见扩大，乳突气化良好；鼻窦粘膜局部增厚。印象：①脑内腔隙灶/缺血灶、右额叶软化灶，建议结合临床及MR；②副鼻窦炎。" },
+      { d:"2025-06-16", k:"检验", text:"血脂尿酸偏高：总胆固醇 6.19、LDL 4.0、尿酸 527（参考上限 420），血糖 6.85 偏高。" },
+      { d:"2024-07-12", k:"检验", text:"总胆固醇 4.84、LDL 3.43、尿酸 516（偏高）。" }
+    ],
+    visits:[
+      /* { d:"2026-12-05", hos:"苏大附二院·神经内科", doc:"", text:"", next:"", med:"" } */
+    ],
+    todos:[
+      "挂神经内科（可问医生是否做耳石症位置试验／手法复位）",
+      "带上 2026-01-26 颅脑CT 报告与片子，必要时补做头颅MR",
+      "记录眩晕诱因（右转头／卧床翻身）与发作时长，复诊时给医生看",
+      "耳鸣对睡眠影响大，同步问是否需要听力/前庭功能检查",
+      "血脂：甘油三酯 1.97（参考 1.7）略高，约3个月后复查"
+    ],
+    labs:[
+      { d:"2026-11-06", tc:4.23, tg:1.97, ldl:2.37, glu:5.64, hba:5.6, ua:407, hcy:"—", hos:"苏附二院" },
+      { d:"2026-07-29", tc:3.97, tg:2.00, ldl:2.26, glu:5.79, hba:5.7, ua:455, hcy:11.8, hos:"区中医院" },
+      { d:"2026-06-01", tc:3.99, tg:1.61, ldl:2.12, glu:5.91, hba:5.6, ua:435, hcy:"—", hos:"苏附二院" },
+      { d:"2026-04-27", tc:5.76, tg:1.62, ldl:3.82, glu:"—", hba:"—", ua:"—", hcy:"—", hos:"苏附二院" },
+      { d:"2026-01-27", tc:6.26, tg:1.85, ldl:4.43, glu:6.40, hba:"—", ua:475, hcy:12.8, hos:"苏附二院" },
+      { d:"2025-06-16", tc:6.19, tg:1.75, ldl:4.00, glu:6.85, hba:6.1, ua:527, hcy:12.0, hos:"区医院" },
+      { d:"2024-07-12", tc:4.84, tg:1.70, ldl:3.43, glu:5.95, hba:5.4, ua:516, hcy:9.48, hos:"区中医院" }
+    ],
+    labsRef:"二院参考：TC≤5.2、TG≤1.7、LDL≤3.4、GLU 3.89–6.11、HbA1c 4–6、UA 89–420、HCY≤15"
+  }
+];
+function renderHealth(){
+  const box = document.getElementById("healthBody");
+  if(!box) return;
+  box.innerHTML = HEALTH.map(p=>{
+    const ev = p.events.map(e=>`<div class="hitem"><span class="hd">${e.d.slice(5)}</span><span class="hkind">${esc(e.k)}</span>${esc(e.text)}</div>`).join("");
+    const vs = (p.visits && p.visits.length)
+      ? p.visits.map(v=>`<div class="hitem"><span class="hd">${v.d.slice(5)}</span><span class="hkind">复诊</span>${esc(v.hos||"")}${v.doc?" · "+esc(v.doc):""}${v.text?"："+esc(v.text):""}${v.med?"<br>用药："+esc(v.med):""}${v.next?"<br>下一步："+esc(v.next):""}</div>`).join("")
+      : `<div class="hempty">还没有复诊记录。就诊后说一句「复诊：日期-医院科室-结论」，我追加到这里。</div>`;
+    const td = p.todos.map(t=>`<div class="hitem">· ${esc(t)}</div>`).join("");
+    const rows = p.labs.map(l=>{
+      const hi = (v, max)=> (typeof v === "number" && v > max) ? ' class="hi"' : '';
+      return `<tr><td class="dt">${l.d.slice(2)}</td><td${hi(l.tc,5.2)}>${l.tc}</td><td${hi(l.tg,1.7)}>${l.tg}</td><td${hi(l.ldl,3.4)}>${l.ldl}</td><td${hi(l.glu,6.11)}>${l.glu}</td><td${hi(l.hba,6)}>${l.hba}</td><td${hi(l.ua,420)}>${l.ua}</td><td>${l.hcy}</td><td style="color:#8b95a3">${esc(l.hos)}</td></tr>`;
+    }).join("");
+    return `
+      <div class="hwho"><span class="hname">${esc(p.name)}</span>${p.tags.map(t=>`<span class="htag">${esc(t)}</span>`).join("")}</div>
+      <div class="hsum">${esc(p.summary)}</div>
+      <div class="hgrid">
+        <div class="hbox"><h4>症状与检查时间线</h4>${ev}</div>
+        <div class="hbox"><h4>就诊记录</h4>${vs}</div>
+      </div>
+      <div class="hbox" style="margin-top:12px"><h4>要办的事</h4>${td}</div>
+      <div class="hbox" style="margin-top:12px"><h4>血脂 · 血糖 · 尿酸 趋势（近两年）</h4>
+        <div class="lab-wrap"><table class="lab-t">
+          <thead><tr><th>日期</th><th>总胆固醇</th><th>甘油三酯</th><th>低密度</th><th>葡萄糖</th><th>糖化</th><th>尿酸</th><th>同型半胱</th><th>医院</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table></div>
+        <div class="hnote">${esc(p.labsRef)}；橙色为超出参考值。2026年4月起指标明显回落，11-06 仅甘油三酯 1.97 略高于 1.7。</div>
+      </div>`;
+  }).join("");
+}
+renderHealth();
 </script>
 
 <script>
