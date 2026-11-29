@@ -27,15 +27,15 @@
       radial-gradient(900px 500px at 110% 0%, rgba(22,50,79,.10), transparent 55%), var(--bg);}
   .wrap{max-width:680px;margin:0 auto;padding:16px 16px 0}
 
-  header{position:relative;border-radius:22px;padding:26px 22px 22px;color:#fff;
-    background:linear-gradient(135deg,#123a5e 0%,#1d5177 45%,#0e2a47 100%);box-shadow:var(--shadow);overflow:hidden;}
-  header::before{content:"";position:absolute;right:-30px;top:-30px;width:150px;height:150px;
-    background:radial-gradient(circle, rgba(232,200,122,.35), transparent 70%);border-radius:50%;}
-  header::after{content:"苏";position:absolute;right:14px;top:2px;font-size:96px;color:rgba(232,200,122,.12);font-family:serif;line-height:1;}
+  header{position:relative;border-radius:16px;padding:14px 15px 11px;color:#fff;
+    background:linear-gradient(150deg,#1c3450,#0e2438);box-shadow:var(--shadow);overflow:hidden;}
+  header::before{display:none}
+  header::after{display:none}
   .kicker{display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:2px;color:var(--gold-soft);opacity:.95;margin-bottom:10px}
   .kicker::before{content:"";width:18px;height:2px;background:var(--gold-soft)}
-  h1{font-size:25px;font-weight:800;letter-spacing:1px;position:relative;z-index:1}
-  .sub{font-size:13px;color:#d8e4ef;margin-top:6px;position:relative;z-index:1}
+  h1{font-size:16px;font-weight:700;letter-spacing:.3px;position:relative;z-index:1}
+  .sub{font-size:11px;color:#a9c3dc;margin-top:3px;position:relative;z-index:1;line-height:1.5}
+  .sub b{color:#e6f1fa;font-weight:700;font-size:12px}
   .badge-row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;position:relative;z-index:1}
   .badge{font-size:11px;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,.14);color:#eef4fa;border:1px solid rgba(255,255,255,.2)}
   .badge.hl{background:var(--gold-soft);color:#123a5e;font-weight:700;border:none}
@@ -154,19 +154,8 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="kicker">SUZHOU · 政企人事速览</div>
-    <h1>苏州政要 · 国资人事看板</h1>
-    <div class="sub">政要维度 · 政府与国资重要人物（非我的客户）· 市政府 / 市局办 / 区县 / 市属国资<br>我的客户资料在「常记看板」；本板只收录我不是其客户但业务相关的领导</div>
-    <div class="badge-row">
-      <span class="badge hl" id="upd">信息截至 2026-11-17</span>
-      <span class="badge">公开资料整理</span>
-    </div>
-    <div class="stats">
-      <div class="stat"><b id="s-gov">-</b><span>市政府</span></div>
-      <div class="stat"><b id="s-bur">-</b><span>市局办</span></div>
-      <div class="stat"><b id="s-dist">-</b><span>区县政府</span></div>
-      <div class="stat"><b id="s-soe">-</b><span>市属国资</span></div>
-    </div>
+    <h1>🏛 苏州政要 · 国资人事</h1>
+    <div class="sub">政府 <b id="s-gov">-</b> · 局办 <b id="s-bur">-</b> · 区县 <b id="s-dist">-</b> · 国资 <b id="s-soe">-</b> · <span id="upd">更新 2026-11-17</span></div>
     <div class="nav3">
     <a class="linkback" href="./changji.html">📇 常记</a>
     <a class="linkback" href="./biji.html">📘 笔记</a>
