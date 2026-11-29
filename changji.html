@@ -613,34 +613,9 @@ var KV_OPP=KV_ALL.filter(function(x){return x.st==='opp';});
 var KV_SIGNED=KV_ALL.filter(function(x){return x.st==='signed';});
 
 function kvWeek(){
-  var week=KV_OPP.filter(function(x){return x.ag<=7;}).sort(function(a,b){return a.ag-b.ag;});
-  var stale=KV_OPP.filter(function(x){return x.ag>14;}).sort(function(a,b){return b.ag-a.ag;});
-  var keys=KV_OPP.filter(function(x){return x.key;}).sort(function(a,b){return b.a-a.a;});
-  var d=new Date(),ymd=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  var h=kvSched();
-  h+='<div class="band"><div class="box"><b>'+week.length+'</b><span>本周有进展</span></div>'
-   +'<div class="box"><b>'+KV_OPP.length+'</b><span>在跟</span></div>'
-   +'<div class="box alert"><b>'+stale.length+'</b><span>待启动</span></div>'
-   +'<div class="box"><b>'+keys.length+'</b><span>★重点</span></div></div>';
-  h+='<div class="blk"><h3>本周有进展 <em>'+ymd+' · 近 7 天</em></h3>';
-  if(!week.length)h+='<div style="color:#999;font-size:12px;padding:10px 0">本周还没有新备忘，去速查里记一条</div>';
-  week.forEach(function(x){
-    h+='<a class="rc" href="'+x.anchor+'"><div class="ru">'+esc(x.uName)+'</div><div class="rt">'+esc(x.t)+'</div>'
-     +'<div class="rr"><span class="ra">'+esc(x.amt||'—')+'</span><span class="rd">'+(x.last?x.last+' · '+x.ag+' 天前':'')+'</span></div>'
-     +(x.memo?'<div class="rm">📅 '+esc(x.memo.t)+'</div>':(x.log?'<div class="rm">'+esc(x.log.t)+'</div>':''))+'</a>';
-  });
-  h+='</div><div class="blk"><h3>重点商机 · 该动一动了 <em>'+stale.length+' 个待催 · ★ 且超 14 天无进展</em></h3>';
-  if(!stale.length)h+='<div style="color:#999;font-size:12px;padding:10px 0">重点商机都在推进</div>';
-  stale.slice(0,20).forEach(function(x){
-    h+='<a class="rc urgent" href="'+x.anchor+'"><div class="ru">'+esc(x.uName)+'</div><div class="rt">★ '+esc(x.t)+'<span class="warn">⏰ '+(x.last?x.ag+' 天未动':'待首次跟进')+'</span></div>'
-     +'<div class="rr"><span class="ra">'+esc(x.amt||'—')+'</span><span class="rd">'+(x.last?x.last:'—')+'</span></div></a>';
-  });
-  h+='</div><div class="blk"><h3>全部 ★ 重点 <em>'+keys.length+' 个 · 按金额</em></h3>';
-  keys.forEach(function(x){
-    h+='<a class="rc" href="'+x.anchor+'"><div class="rt">'+esc(x.t)+'</div><div class="rr"><span class="ru">'+esc(x.uName)+'</span><span class="ra">'+esc(x.amt||'—')+'</span><span class="rd">'+(x.last||'—')+'</span></div></a>';
-  });
-  h+='</div>';
-  return h;
+  var s=kvSched();
+  if(!s)return '<div class="blk"><div class="rc" style="text-align:center;color:var(--text2);font-size:12px;padding:18px 0">日程还没同步 · 对我说「同步日程」</div></div>';
+  return s;
 }
 
 /* 日程（WPS《本周重点》快照，来自 schedule.js）：今天起 7 天 + 之后最近 2 个节点 */
@@ -653,7 +628,7 @@ function kvSched(){
   var beyond=SCHED.filter(function(x){return x.d>END;}).slice(0,2);
   var show=week.concat(beyond);
   if(!show.length)return '';
-  var h='<div class="blk"><h3>日程 · 今天与接下来 <em>WPS《本周重点》· 快照 '+TODAY+' · 「同步日程」更新</em></h3><div class="rc" style="padding:10px 12px">';
+  var h='<div class="blk"><h3 style="flex-wrap:nowrap;overflow:hidden"><span style="white-space:nowrap">日程 · 今天与接下来</span><em style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">WPS《本周重点》· 快照 '+TODAY+' · 「同步日程」</em></h3><div class="rc" style="padding:10px 12px">';
   show.forEach(function(dy){
     var isT=dy.d===TODAY;
     var diff=Math.round((new Date(dy.d+'T00:00:00')-new Date(TODAY+'T00:00:00'))/86400000);
@@ -685,8 +660,7 @@ function kvReport(){
     P.rows.forEach(function(r){if(kvRepNew(P,r))news++;});
     h+='<div class="pgrp'+(k===0?' open':'')+'"><div class="pgrp-h" data-g="'+k+'"><span class="av">'+esc(P.name.slice(0,1))+'</span><span class="nm">'+esc(P.name)+'</span><span class="cnt">'+P.rows.length+' 项</span>'+(news?'<span class="newn">新增 '+news+'</span>':'')+'<span class="arw">▶</span></div><div class="pgrp-b"'+(k===0?'':' style="display:none"')+'>'+rows+'</div></div>';
   });
-  h+='<div class="rep-acts"><button class="btn" data-act="copyrep">复制我的本周小结</button></div><div id="repText"></div>'
-   +'<div class="rep-src-line">来源：腾讯文档《工作周小结（国资）》'+esc(WEEK.tab)+' 页签 · 快照 '+esc(WEEK.synced)+' · 对我说「同步周报」更新</div></div>';
+  h+='<div class="rep-src-line" style="border-top:1px solid var(--border);padding-top:8px">来源：腾讯文档《工作周小结（国资）》'+esc(WEEK.tab)+' 页签 · 快照 '+esc(WEEK.synced)+' · 对我说「同步周报」</div></div>';
   return h;
 }
 function kvCopyRep(){
