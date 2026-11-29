@@ -9,9 +9,14 @@
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;color:var(--text);line-height:1.65;background:linear-gradient(160deg,#faf9f5,#fff 45%,#e4dcc3);min-height:100vh;padding-bottom:60px;-webkit-font-smoothing:antialiased}
 .wrap{max-width:720px;margin:0 auto;padding:14px 14px 0}
-header{position:relative;border-radius:20px;padding:24px 22px 20px;color:#fff;overflow:hidden;background:linear-gradient(135deg,#22374f,#31506e 55%,#4a6b9c);box-shadow:0 8px 24px rgba(20,35,58,.28)}
+header{position:relative;border-radius:16px;padding:14px 15px 11px;color:#fff;overflow:hidden;background:linear-gradient(150deg,#1c3450,#0e2438);box-shadow:0 4px 14px rgba(10,25,40,.22)}
 header::after{content:"常";position:absolute;right:16px;top:0;font-size:96px;color:rgba(183,154,74,.15);font-family:serif;line-height:1}
 h1{font-size:24px;font-weight:800;letter-spacing:2px}
+.hbar{display:flex;align-items:baseline;gap:8px}
+.htitle{font-size:16px;font-weight:700;letter-spacing:.3px;flex:1}
+.hdate{font-size:10px;color:#8fb0cc;white-space:nowrap}
+.hsub{font-size:11px;color:#a9c3dc;margin:3px 0 8px 1px;line-height:1.5}
+.hsub b{color:#e6f1fa;font-weight:700}
 .sub{font-size:12.5px;color:rgba(255,255,255,.85);margin-top:5px}
 .badge-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .badge{font-size:11px;padding:3px 10px;border-radius:20px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#eef4fa}
@@ -247,15 +252,11 @@ body.tab #panel{display:block}
 <body>
 <div class="wrap">
 <header>
-  <h1>常记速查手册</h1>
-  <div class="sub">客户联系人 · 领导班子 · ICT 项目 一站式整合看板</div>
-  <div class="badge-row"><span class="badge hl">更新于 2026-11-28</span><span class="badge">内部速查</span></div>
-  <div class="stats">
-    <div class="stat"><b id="s-unit">-</b><span>客户单位</span></div>
-    <div class="stat"><b id="s-people">-</b><span>对接人</span></div>
-    <div class="stat"><b id="s-hr">-</b><span>领导班子</span></div>
-    <div class="stat"><b id="s-proj">-</b><span>ICT项目</span></div>
+  <div class="hbar">
+    <div class="htitle">📇 常记速查</div>
+    <div class="hdate">更新于 2026-11-28</div>
   </div>
+  <div class="hsub">客户 <b id="s-unit">-</b> · 对接人 <b id="s-people">-</b> · 班子 <b id="s-hr">-</b> · 项目 <b id="s-proj">-</b> · 内部速查</div>
   <div class="nav3">
   <a class="hr-link" href="biji.html" target="_self">📘 笔记</a>
   <a class="hr-link" href="riji.html" target="_self">📖 日记</a>
@@ -265,11 +266,8 @@ body.tab #panel{display:block}
 
 <div class="tabbar" id="tabbar">
   <button data-t="quick" class="on">速查</button>
-  <button data-t="week">周行动</button>
+  <button data-t="week">日程</button>
   <button data-t="report">周报</button>
-  <button data-t="biz">商机</button>
-  <button data-t="card">速查卡</button>
-  <button data-t="map">关系图</button>
 </div>
 <div id="panel"></div>
 
@@ -799,14 +797,11 @@ function kvMap(){
   return h;
 }
 
-var KV_TABS={week:1,report:1,biz:1,card:1,map:1};
+var KV_TABS={week:1,report:1};
 function kvRender(t){
   var p=document.getElementById('panel');
   if(t==='week')p.innerHTML=kvWeek();
   else if(t==='report')p.innerHTML=kvReport();
-  else if(t==='biz')p.innerHTML=kvBiz();
-  else if(t==='card')p.innerHTML=kvCard();
-  else if(t==='map')p.innerHTML=kvMap();
 }
 function kvSet(t){
   var on=!!KV_TABS[t];
