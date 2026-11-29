@@ -1,7 +1,7 @@
-/* 看板 Service Worker v3：缓存优先（秒开）+ 后台更新（绕过HTTP缓存，下次打开即最新） */
-var CACHE = 'renshi-cache-v3';
+/* 看板 Service Worker v4：缓存优先（秒开）+ 后台更新（绕过HTTP缓存，下次打开即最新）；v4 移除工作台 hub */
+var CACHE = 'renshi-cache-v4';
 var BASE = new URL('./', self.registration.scope).pathname;
-var CORE = [BASE, BASE + 'index.html', BASE + 'data.js', BASE + 'changji.html', BASE + 'biji.html', BASE + 'riji.html', BASE + 'hub.html'];
+var CORE = [BASE, BASE + 'index.html', BASE + 'data.js', BASE + 'changji.html', BASE + 'biji.html', BASE + 'riji.html', BASE + 'weekly.js', BASE + 'schedule.js'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
