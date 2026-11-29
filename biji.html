@@ -121,6 +121,7 @@ html[data-theme=dark] #backBar{background:rgba(140,192,224,.5)}
 </header>
 <details class="phr" id="phr"><summary>📌 常用短语速查 · 怎么让我记录</summary>
   <div class="pi"><b>更新腾讯文档</b> 同步最新商机</div>
+  <div class="pi"><b>同步日程</b> 读 WPS《本周重点》当月+次月页签，更新工作台日程</div>
   <div class="pi"><b>商机备忘-单位-商机-内容</b> 记一条进展</div>
   <div class="pi"><b>联想</b> 存个人助记</div>
   <div class="pi"><b>业务在用</b> 报数量或月消费（收入按月、留 1 位）</div>
@@ -310,12 +311,7 @@ function renderDrawer(){
 function route(){
   var m=location.hash.match(/^#n(\d+)$/);
   if(m&&NOTES[+m[1]]){state.idx=+m[1];renderDetail(state.idx);}
-  else{
-    var mi=location.hash.match(/^#id-(.+)$/), k=-1;
-    if(mi){for(var i=0;i<NOTES.length;i++){if(NOTES[i].id===mi[1]){k=i;break;}}}
-    if(k>=0){state.idx=k;renderDetail(k);}
-    else{state.idx=null;renderIndex();}
-  }
+  else{state.idx=null;renderIndex();}
   document.getElementById("backBar").classList.toggle("on",state.idx!==null);
   renderDrawer();
   closeDrawer();
@@ -393,7 +389,5 @@ document.getElementById("dtree").addEventListener("click",function(e){
 window.addEventListener("hashchange",route);
 route();
 </script>
-
-<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){});}</script>
 </body>
 </html>
