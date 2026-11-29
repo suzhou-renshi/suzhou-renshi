@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>常记速查手册 · 整合看板</title>
 <style>
-:root{--primary:#1c2f4a;--accent:#b79a4a;--bg:#f6f5f0;--card:#fff;--text:#1e2c3c;--text2:#6b7a90;--border:#d9dccb;--success:#16a34a;--warning:#d97706;--danger:#be123c;--info:#0891b2}
+:root{--primary:#0e5a8a;--accent:#0f766e;--bg:#f3f5f8;--card:#fff;--text:#1e2b3a;--text2:#7b8a9b;--border:#e4e9ef;--success:#16a34a;--warning:#d97706;--danger:#be123c;--info:#0891b2;--hdr1:#1c3450;--hdr2:#0e2438}
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;color:var(--text);line-height:1.65;background:linear-gradient(160deg,#faf9f5,#fff 45%,#e4dcc3);min-height:100vh;padding-bottom:60px;-webkit-font-smoothing:antialiased}
-.wrap{max-width:720px;margin:0 auto;padding:14px 14px 0}
-header{position:relative;border-radius:16px;padding:14px 15px 11px;color:#fff;overflow:hidden;background:linear-gradient(150deg,#1c3450,#0e2438);box-shadow:0 4px 14px rgba(10,25,40,.22)}
-header::after{content:"常";position:absolute;right:16px;top:0;font-size:96px;color:rgba(183,154,74,.15);font-family:serif;line-height:1}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;color:var(--text);line-height:1.6;background:var(--bg);min-height:100vh;padding-bottom:40px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:780px;margin:0 auto;padding:12px 12px 0}
+header{position:sticky;top:0;z-index:30;border-radius:0;padding:calc(10px + env(safe-area-inset-top)) 14px 8px;color:#fff;overflow:hidden;background:linear-gradient(150deg,var(--hdr1),var(--hdr2));box-shadow:0 2px 10px rgba(10,25,40,.22)}
+header::after{display:none}
 h1{font-size:24px;font-weight:800;letter-spacing:2px}
-.hbar{display:flex;align-items:baseline;gap:8px}
+.hbar{display:flex;align-items:center;gap:8px;min-height:30px}
 .htitle{font-size:16px;font-weight:700;letter-spacing:.3px;flex:1}
 .hdate{font-size:10px;color:#8fb0cc;white-space:nowrap}
-.hsub{font-size:11px;color:#a9c3dc;margin:3px 0 8px 1px;line-height:1.5}
+.hsub{font-size:11px;color:#a9c3dc;margin:2px 0 8px 1px;line-height:1.5}
 .hsub b{color:#e6f1fa;font-weight:700}
 .sub{font-size:12.5px;color:rgba(255,255,255,.85);margin-top:5px}
 .badge-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
@@ -24,36 +24,30 @@ h1{font-size:24px;font-weight:800;letter-spacing:2px}
 .stats{display:flex;gap:14px;margin-top:14px}
 .stat b{font-size:20px;color:#f2e6c2;font-weight:800;display:block}
 .stat span{font-size:10.5px;color:#c9d6e2}
-.sticky{position:sticky;top:0;z-index:30;padding:10px 0 8px;background:var(--bg);box-shadow:0 3px 10px rgba(20,40,60,.07)}
-.searchbox{position:relative}
-.searchbox input{width:100%;border:1px solid var(--border);background:#fff;border-radius:13px;padding:11px 36px 11px 38px;font-size:14px;outline:none;box-shadow:0 4px 12px rgba(20,40,60,.06)}
-.searchbox input:focus{border-color:var(--accent)}
-.searchbox .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:15px}
-.searchbox .clr{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:16px;color:#b6a88c;cursor:pointer;display:none}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+/* 搜索与筛选：统一到深色头部内的半透明胶囊（同笔记看板） */
+.sticky{}
+.search{margin-top:6px;background:rgba(255,255,255,.14);border-radius:12px;display:flex;align-items:center;gap:6px;padding:0 12px;height:38px;color:#fff}
+.search input{flex:1;background:none;border:none;outline:none;color:#fff;font-size:13px;font-family:inherit;min-width:0}
+.search input::placeholder{color:#9db6cd}
+.search .clr{color:#cfe0ef;cursor:pointer;display:none;font-size:15px;flex:0 0 auto}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:8px 0 2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-@media(pointer:fine){
- .chips{scrollbar-width:thin;padding-bottom:6px}
- .chips::-webkit-scrollbar{display:block;height:5px}
- .chips::-webkit-scrollbar-thumb{background:#c8bfa5;border-radius:3px}
- .chips::-webkit-scrollbar-track{background:transparent}
-}
-.chip{flex:none;font-size:12px;padding:6px 13px;border-radius:16px;background:#fff;border:1px solid var(--border);color:#5c6672;font-weight:600;white-space:nowrap;cursor:pointer;transition:.15s}
-.chip:active{background:linear-gradient(135deg,#123a5e,#1d5177);color:#fff;border-color:transparent}
-.chip.biz{background:linear-gradient(135deg,#92400e,#d9982f);color:#fff;border-color:transparent;font-weight:800}
-.projline{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:11.5px;color:#5c6672;padding:7px 4px 1px}
+.chip{flex:0 0 auto;font-size:12px;padding:6px 12px;border-radius:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);color:#dcebf9;font-weight:400;white-space:nowrap;cursor:pointer;transition:.15s;font-family:inherit}
+.chip:active{background:rgba(255,255,255,.28)}
+.chip.biz{background:#fff;color:#12304b;border-color:#fff;font-weight:700}
+.projline{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:11.5px;color:var(--text2);padding:0 2px 6px}
 .projline b{color:#92400e;font-weight:800}
 .unit{margin-top:16px}
 .ubiz{display:flex;flex-wrap:wrap;gap:6px 6px;padding:2px 12px 8px;font-size:10.5px;line-height:1.5;color:var(--text2)}
 .ubiz::-webkit-scrollbar{display:none}
 .bz{flex:0 0 auto;background:#f0f4fa;border:1px solid #dde5ef;border-radius:5px;padding:1px 7px;white-space:nowrap}
 .bz b{color:#3b6ea5;font-weight:600;margin-right:4px}
-.uhead{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:14px 16px;border-radius:14px;color:#fff;position:relative;overflow:hidden;background:linear-gradient(135deg,#2a3f5f,#0e2a47);box-shadow:0 5px 14px rgba(14,42,71,.22)}
-.uhead::after{content:"企";position:absolute;right:12px;top:-8px;font-size:46px;color:rgba(232,200,122,.15);font-family:serif}
+.uhead{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 14px;border-radius:12px;color:#fff;position:relative;overflow:hidden;background:linear-gradient(150deg,var(--hdr1),var(--hdr2));box-shadow:0 2px 8px rgba(10,25,40,.16)}
+.uhead::after{display:none}
 .uname{font-size:18px;font-weight:800;letter-spacing:.5px;position:relative;z-index:1}
 .usub{font-size:11.5px;color:#c9d6e2;position:relative;z-index:1}
-.ucount{margin-left:auto;font-size:11px;font-weight:700;background:rgba(232,200,122,.9);color:#123a5e;padding:3px 10px;border-radius:12px;position:relative;z-index:1}
-.bizhead{background:linear-gradient(135deg,#92400e,#d9982f)!important;box-shadow:0 5px 14px rgba(146,64,14,.3)}
+.ucount{margin-left:auto;font-size:11px;font-weight:700;background:rgba(255,255,255,.92);color:#12304b;padding:3px 10px;border-radius:12px;position:relative;z-index:1}
+.bizhead{background:linear-gradient(150deg,#92400e,#b45309)!important;box-shadow:0 2px 8px rgba(146,64,14,.22)}
 .bizhead::after{content:"商"}
 .block{margin-top:10px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
 .block-title{font-size:13px;font-weight:800;color:var(--primary);margin-bottom:8px;display:flex;align-items:center;gap:6px}
@@ -140,12 +134,12 @@ h1{font-size:24px;font-weight:800;letter-spacing:2px}
 }
 
 /* ===== 页内多视图（周行动 / 商机大盘 / 速查卡 / 关系图） ===== */
-.tabbar{position:sticky;top:0;z-index:19;display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:rgba(247,245,240,.97);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--border);scrollbar-width:none}
+.tabbar{display:flex;gap:7px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
 .tabbar::-webkit-scrollbar{display:none}
-.tabbar button{flex:0 0 auto;font-size:12px;padding:7px 13px;border-radius:16px;border:1px solid var(--border);background:var(--card);color:var(--text2);font-family:inherit}
-.tabbar button.on{background:var(--primary);color:#fff;border-color:var(--primary);font-weight:700}
-body.tab .sticky,body.tab #bizboard,body.tab #list{display:none}
-#panel{display:none;padding:0 12px 28px;max-width:980px;margin:0 auto}
+.tabbar button{flex:0 0 auto;font-size:12px;padding:6px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.12);color:#dcebf9;font-family:inherit}
+.tabbar button.on{background:#fff;color:#12304b;font-weight:600;border-color:#fff}
+body.tab .search,body.tab .chips,body.tab .projline,body.tab #bizboard,body.tab #list{display:none}
+#panel{display:none;padding:0 0 28px}
 body.tab #panel{display:block}
 .band{display:flex;align-items:stretch;background:var(--card);border:1px solid var(--border);border-radius:11px;padding:7px 2px;margin:10px 0;box-shadow:0 1px 3px rgba(16,36,56,.05)}
 .box{flex:1 1 0;min-width:0;display:flex;align-items:baseline;justify-content:center;gap:4px;padding:0 2px;border-right:1px dashed var(--border)}
@@ -250,25 +244,30 @@ body.tab #panel{display:block}
 </style>
 </head>
 <body>
-<div class="wrap">
 <header>
   <div class="hbar">
     <div class="htitle">📇 常记速查</div>
     <div class="hdate">更新于 2026-11-28</div>
   </div>
-  <div class="hsub">客户 <b id="s-unit">-</b> · 对接人 <b id="s-people">-</b> · 班子 <b id="s-hr">-</b> · 项目 <b id="s-proj">-</b> · 内部速查</div>
+  <div class="hsub">客户 <b id="s-unit">-</b> · 对接人 <b id="s-people">-</b> · 班子 <b id="s-hr">-</b> · 项目 <b id="s-proj">-</b></div>
   <div class="nav3">
   <a class="hr-link" href="biji.html" target="_self">📘 笔记</a>
   <a class="hr-link" href="riji.html" target="_self">📖 日记</a>
   <a class="hr-link" href="https://suzhou-renshi.github.io/suzhou-renshi/" target="_self">🏛 人事</a>
   </div>
+  <div class="search"><span class="ic">🔍</span>
+    <input id="q" type="text" placeholder="搜索 姓名 / 单位 / 职务 / 项目 / 备注">
+    <span class="clr" id="clr">✕</span>
+  </div>
+  <div class="tabbar" id="tabbar">
+    <button data-t="quick" class="on">速查</button>
+    <button data-t="week">日程</button>
+    <button data-t="report">周报</button>
+  </div>
+  <div class="chips" id="chips"></div>
 </header>
 
-<div class="tabbar" id="tabbar">
-  <button data-t="quick" class="on">速查</button>
-  <button data-t="week">日程</button>
-  <button data-t="report">周报</button>
-</div>
+<div class="wrap">
 <div id="panel"></div>
 
 <details class="phr">
@@ -283,14 +282,7 @@ body.tab #panel{display:block}
     <div class="phr-item"><b>笔记-分类-标题-内容</b><i>记工作心得</i></div>
   </div>
 </details>
-<div class="sticky">
-  <div class="searchbox"><span class="ic">🔍</span>
-    <input id="q" type="text" placeholder="搜索 姓名 / 单位 / 职务 / 项目 / 备注">
-    <span class="clr" id="clr">✕</span>
-  </div>
-  <div class="chips" id="chips"></div>
-  <div class="projline" id="projline"></div>
-</div>
+<div class="projline" id="projline"></div>
 <div id="bizboard"></div>
 <div id="list"></div>
 <div class="foot">常记速查手册 · 数据来源：常记速查 + 政要国资人事看板 + 国资ICT看板<br>内部资料 · 请勿外传</div>
@@ -475,7 +467,7 @@ document.getElementById('s-unit').textContent=sU;document.getElementById('s-peop
 document.getElementById('s-hr').textContent=sHr;document.getElementById('s-proj').textContent=sPj;
 document.getElementById('projline').innerHTML='项目情况：商机 <b>'+sOpp+'</b>（★重点 <b>'+sKey+'</b>）· 签约 <b>'+sSigned+'</b> · 作废 <b>'+sVoid+'</b> · 共 <b>'+sPj+'</b> 个';
 function scrollToEl(el){
-  var st=document.querySelector('.sticky');
+  var st=document.querySelector('header');
   var stickyH=st?st.offsetHeight:0;
   var top=el.getBoundingClientRect().top+window.scrollY-stickyH-8;
   window.scrollTo({top:top,behavior:'auto'});
