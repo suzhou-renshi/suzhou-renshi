@@ -9,7 +9,7 @@
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;color:var(--text);line-height:1.6;background:var(--bg);min-height:100vh;padding-bottom:40px;-webkit-font-smoothing:antialiased}
 .wrap{max-width:780px;margin:0 auto;padding:12px 12px 0}
-header{position:sticky;top:0;z-index:30;border-radius:0;padding:calc(10px + env(safe-area-inset-top)) 14px 8px;color:#fff;overflow:hidden;background:linear-gradient(150deg,var(--hdr1),var(--hdr2));box-shadow:0 2px 10px rgba(10,25,40,.22)}
+header{position:static;border-radius:0;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;color:#fff;overflow:hidden;background:linear-gradient(150deg,var(--hdr1),var(--hdr2));box-shadow:0 2px 10px rgba(10,25,40,.22)}
 header::after{display:none}
 h1{font-size:24px;font-weight:800;letter-spacing:2px}
 .hbar{display:flex;align-items:center;gap:8px;min-height:30px}
@@ -35,7 +35,7 @@ h1{font-size:24px;font-weight:800;letter-spacing:2px}
 .chip{flex:0 0 auto;font-size:12px;padding:6px 12px;border-radius:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);color:#dcebf9;font-weight:400;white-space:nowrap;cursor:pointer;transition:.15s;font-family:inherit}
 .chip:active{background:rgba(255,255,255,.28)}
 .chip.biz{background:#fff;color:#12304b;border-color:#fff;font-weight:700}
-.projline{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:11.5px;color:var(--text2);padding:0 2px 6px}
+.projline{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:11.5px;color:var(--text2);margin:6px 2px 2px;padding:0}
 .projline b{color:#92400e;font-weight:800}
 .unit{margin-top:16px}
 .ubiz{display:flex;flex-wrap:wrap;gap:6px 6px;padding:2px 12px 8px;font-size:10.5px;line-height:1.5;color:var(--text2)}
@@ -140,7 +140,7 @@ h1{font-size:24px;font-weight:800;letter-spacing:2px}
 .tabbar::-webkit-scrollbar{display:none}
 .tabbar button{flex:0 0 auto;font-size:12px;padding:6px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.12);color:#dcebf9;font-family:inherit}
 .tabbar button.on{background:#fff;color:#12304b;font-weight:600;border-color:#fff}
-body.tab .search,body.tab .chips,body.tab .projline,body.tab #bizboard,body.tab #list{display:none}
+body.tab .toolbar .search,body.tab .toolbar .chips,body.tab .projline,body.tab #bizboard,body.tab #list{display:none}
 #panel{display:none;padding:0 0 28px}
 body.tab #panel{display:block}
 .band{display:flex;align-items:stretch;background:var(--card);border:1px solid var(--border);border-radius:11px;padding:7px 2px;margin:10px 0;box-shadow:0 1px 3px rgba(16,36,56,.05)}
@@ -255,6 +255,19 @@ body.tab #panel{display:block}
 .sh-r:last-child{border-bottom:0}
 .sh-r em{flex:0 0 42px;font-style:normal;color:var(--text2);font-size:11px;padding-top:1px}
 .sh-r span{flex:1;min-width:0;word-break:break-word}
+.toolbar{position:sticky;top:0;z-index:29;margin:8px 0 6px;padding:6px 12px 6px;background:rgba(243,245,248,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.toolbar .search{margin:8px 0 0;background:var(--card);border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;gap:6px;padding:0 12px;height:36px;color:var(--text)}
+.toolbar .search input{flex:1;background:none;border:none;outline:none;color:var(--text);font-size:12.5px;font-family:inherit;min-width:0}
+.toolbar .search input::placeholder{color:#9aa7b5}
+.toolbar .search .clr{color:#9aa7b5;cursor:pointer;display:none;font-size:15px;flex:0 0 auto}
+.toolbar .tabbar{padding:8px 0 2px}
+.toolbar .tabbar button{font-size:12px;padding:6px 12px;border-radius:13px;border:1px solid var(--border);background:var(--card);color:var(--text2);font-family:inherit}
+.toolbar .tabbar button.on{background:var(--primary);color:#fff;border-color:var(--primary);font-weight:600}
+.toolbar .chips{padding:8px 0 2px}
+.toolbar .chip{background:var(--card);border:1px solid var(--border);color:#5c6672;font-weight:400}
+.toolbar .chip:active{background:#e8eff6}
+.toolbar .chip.biz{background:var(--primary);color:#fff;border-color:var(--primary);font-weight:600}
+.toolbar .phr{margin:0 0 0}
 .dayt{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--text2);margin:7px 0 3px;font-weight:700}
 .dayt b{color:#2b3f55;font-size:12px}
 .dayt .w{width:20px;height:20px;border-radius:7px;background:#e9f1f8;color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex:0 0 auto}
@@ -280,23 +293,9 @@ body.tab #panel{display:block}
   <div class="nav3 solo">
   <a class="hr-link" href="riji.html" target="_self">📔 日记</a>
   </div>
-  <div class="search"><span class="ic">🔍</span>
-    <input id="q" type="text" placeholder="搜索 姓名 / 单位 / 职务 / 项目 / 备注">
-    <span class="clr" id="clr">✕</span>
-  </div>
-  <div class="tabbar" id="tabbar">
-    <button data-t="quick" class="on">客户</button>
-    <button data-t="hr">领导</button>
-    <button data-t="notes">笔记</button>
-    <button data-t="week">日程</button>
-    <button data-t="report">周报</button>
-  </div>
-  <div class="chips" id="chips"></div>
 </header>
 
-<div class="wrap">
-<div id="panel"></div>
-
+<div class="toolbar">
 <details class="phr">
   <summary>📌 常用短语速查 · 怎么让我记录</summary>
   <div class="phr-body">
@@ -309,6 +308,22 @@ body.tab #panel{display:block}
     <div class="phr-item"><b>笔记-分类-标题-内容</b><i>记工作心得</i></div>
   </div>
 </details>
+<div class="search"><span class="ic">🔍</span>
+    <input id="q" type="text" placeholder="搜索 姓名 / 单位 / 职务 / 项目 / 备注">
+    <span class="clr" id="clr">✕</span>
+  </div>
+  <div class="tabbar" id="tabbar">
+    <button data-t="quick" class="on">客户</button>
+    <button data-t="hr">领导</button>
+    <button data-t="notes">笔记</button>
+    <button data-t="week">日程</button>
+    <button data-t="report">周报</button>
+  </div>
+  <div class="chips" id="chips"></div>
+</div>
+
+<div class="wrap">
+<div id="panel"></div>
 <div class="projline" id="projline"></div>
 <div id="bizboard"></div>
 <div id="list"></div>
@@ -498,7 +513,7 @@ document.getElementById('s-note').textContent=(typeof NOTES!=='undefined'&&NOTES
 (function(){var c=0;if(typeof HR_DATA!=='undefined'&&HR_DATA){var D=HR_DATA;c=(D.gov||[]).length+(D.core||[]).length+(D.bureau||[]).length;(D.dist||[]).forEach(function(g){c+=g.people.length;});(D.soes||[]).forEach(function(g){c+=g.people.length;});}document.getElementById('s-hrc').textContent=c;})();
 document.getElementById('projline').innerHTML='项目情况：商机 <b>'+sOpp+'</b>（★重点 <b>'+sKey+'</b>）· 签约 <b>'+sSigned+'</b> · 作废 <b>'+sVoid+'</b> · 共 <b>'+sPj+'</b> 个';
 function scrollToEl(el){
-  var st=document.querySelector('header');
+  var st=document.querySelector('.toolbar');
   var stickyH=st?st.offsetHeight:0;
   var top=el.getBoundingClientRect().top+window.scrollY-stickyH-8;
   window.scrollTo({top:top,behavior:'auto'});
@@ -914,7 +929,7 @@ function openNote(slug){
   for(var i=0;i<all.length;i++){all[i].style.display='none';if(all[i].parentElement)all[i].parentElement.classList.remove('open');}
   var b=el.querySelector('.pgrp-b');
   if(b){b.style.display='block';el.classList.add('open');}
-  var top=el.getBoundingClientRect().top+window.scrollY-(document.querySelector('header').offsetHeight+10);
+  var top=el.getBoundingClientRect().top+window.scrollY-(document.querySelector('.toolbar').offsetHeight+10);
   window.scrollTo({top:top,behavior:'smooth'});
 }
 function kvSet(t){
