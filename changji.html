@@ -230,6 +230,8 @@ body.tab #panel{display:block}
 .rep-acts .btn{flex:1;font-size:11.5px;padding:8px 0;border-radius:9px;border:none;background:var(--primary);color:#fff;font-weight:600;font-family:inherit}
 .rep-src-line{font-size:10px;color:var(--text2);margin-top:8px;line-height:1.6;border-top:1px solid var(--border);padding-top:7px}
 #repText{width:100%;margin-top:9px;border:1px dashed #cbd9e6;background:#f7fafc;border-radius:9px;padding:11px 12px;font-size:11.5px;line-height:1.75;color:#2c3e50;display:none;white-space:pre-wrap;word-break:break-word;font-family:inherit}
+.uaddr{padding:7px 2px;border-bottom:1px dashed var(--border);font-size:11px;line-height:1.5}
+.uaddr a{color:#0f766e;text-decoration:none}
 .hrowp{display:flex;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px dashed var(--border);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .hrowp:last-child{border-bottom:0}
 .hrowp:active{background:#f4f8fb}
@@ -888,9 +890,11 @@ function kvHr(){
   h+='<div class="blk"><h3>市局办 <em>'+burD.length+' 家 · 点单位展开</em></h3>';
   burD.forEach(function(u){
     var lead=(u.people||[])[0];
+    var addrRow=u.addr?('<div class="uaddr"><a href="'+(u.aurl||('https://uri.amap.com/search?keyword='+encodeURIComponent('苏州 '+u.addr)))+'" target="_blank" rel="noopener">📍 '+esc(u.addr)+' · 导航 ›</a></div>'):'';
     h+='<div class="pgrp"><div class="pgrp-h"><span class="nm" style="font-size:12.5px;flex:1;min-width:0">'+esc(u.name)+'</span>'
       +(lead?'<span class="cnt">'+esc(lead.n)+'</span>':'')
       +'<span class="arw">▶</span></div><div class="pgrp-b" style="display:none">'
+      +addrRow
       +(u.people||[]).map(function(p){return prow(p);}).join('')
       +'</div></div>';
   });
