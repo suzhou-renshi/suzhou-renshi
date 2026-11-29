@@ -716,6 +716,38 @@ renderMinimal();
 /* ===== 家人健康档案（对话维护） ===== */
 const HEALTH = [
   {
+    name:"本人",
+    tags:["2026-10 肺炎住院","肝功能异常·恢复中","肺部小结节·年度复查"],
+    summary:"2026-10 因左下肺炎症在苏州九龙医院住院（急诊综合病区），同期发现肝功能异常（ALT 一度 342，出院前降到 85）与右肾囊肿；胸部CT 另见左下肺多发小结节（部分磨玻璃，Lung-RADS 2，较前相仿）。出院医嘱：1 周后消化内科复查肝功能、1 个月后呼吸科复查胸部CT、休息一周、清淡饮食忌烟酒。",
+    events:[
+      { d:"2026-10-20", k:"检验", text:"肝功能：ALT 85、GGT 91（入院时 ALT 342，已明显回落）。" },
+      { d:"2026-10-18", k:"检查", text:"胸部CT：左下肺炎症较 10-10 好转，建议复查；左下肺多发小结节（部分磨玻璃），Lung-RADS 2，较前相仿，建议年度复查。同日肝功能 ALT 136、AST 33。" },
+      { d:"2026-10-14", k:"检验", text:"超敏CRP 43.0 mg/L（偏高）、降钙素原 0.07；ALT 342、AST 111（AST/ALT 0.32）；尿酸 164、肌酐 65、电解质正常。" },
+      { d:"2026-10-10", k:"检查", text:"胸部CT：左下肺炎症，建议抗炎治疗后复查；腹部CT：右肾囊肿；盆腔CT：未见明确异常。" },
+      { d:"2026-10", k:"住院", text:"苏州九龙医院·急诊科（2楼B区综合）住院。" }
+    ],
+    visits:[],
+    todos:[
+      "消化内科复查肝功能（出院1周后）——重点看 ALT 是否回到正常，若还没复查尽快补上",
+      "呼吸与危重症医学科复查胸部CT（出院1个月后）",
+      "左下肺结节 Lung-RADS 2：按建议每年复查一次低剂量胸部CT",
+      "右肾囊肿：每年腹部超声跟一次即可",
+      "出院带药按疗程吃完：双环醇片 50mg 一日三次、头孢克洛缓释片 0.375g 一日两次",
+      "清淡饮食、忌烟酒——与已定的戒酒决定一致"
+    ],
+    labsTitle:"肝功能 · 炎症指标（2026-10 住院期间）",
+    labCols:[
+      {k:"d",t:"日期"},{k:"alt",t:"ALT",max:40},{k:"ast",t:"AST",max:40},
+      {k:"ggt",t:"GGT",max:60},{k:"crp",t:"超敏CRP",max:3},{k:"memo",t:"备注"}
+    ],
+    labs:[
+      { d:"2026-10-14", alt:342, ast:111, ggt:"—", crp:43.0, memo:"PCT 0.07" },
+      { d:"2026-10-18", alt:136, ast:33, ggt:"—", crp:"—", memo:"胸CT好转" },
+      { d:"2026-10-20", alt:85, ast:"—", ggt:91, crp:"—", memo:"出院前" }
+    ],
+    labsRef:"参考：ALT≤40、AST≤40、GGT≤60、超敏CRP≤3"
+  },
+  {
     name:"老爸（钱××）",
     tags:["眩晕·耳鸣","血脂尿酸需盯"],
     summary:"2026-11 眩晕复发：躺床上右脑发晕、往右转头就晕；伴右耳耳鸣、影响入睡。血压血糖正常。1月颅脑CT为腔隙灶/缺血灶＋右额叶软化灶（建议结合MR）。血脂尿酸较 2024–2025 年明显下降，当前仅甘油三酯略高。下一步：神经内科。",
@@ -729,11 +761,18 @@ const HEALTH = [
       /* { d:"2026-12-05", hos:"苏大附二院·神经内科", doc:"", text:"", next:"", med:"" } */
     ],
     todos:[
-      "挂神经内科（可问医生是否做耳石症位置试验／手法复位）",
+      "挂神经内科（可问医生是否做耳石症位置试验、手法复位）",
       "带上 2026-01-26 颅脑CT 报告与片子，必要时补做头颅MR",
-      "记录眩晕诱因（右转头／卧床翻身）与发作时长，复诊时给医生看",
-      "耳鸣对睡眠影响大，同步问是否需要听力/前庭功能检查",
+      "记录眩晕诱因（右转头、卧床翻身）与发作时长，复诊时给医生看",
+      "耳鸣对睡眠影响大，同步问是否需要听力、前庭功能检查",
       "血脂：甘油三酯 1.97（参考 1.7）略高，约3个月后复查"
+    ],
+    labsTitle:"血脂 · 血糖 · 尿酸 趋势（近两年）",
+    labCols:[
+      {k:"d",t:"日期"},{k:"tc",t:"总胆固醇",max:5.2},{k:"tg",t:"甘油三酯",max:1.7},
+      {k:"ldl",t:"低密度",max:3.4},{k:"glu",t:"葡萄糖",max:6.11},
+      {k:"hba",t:"糖化",max:6},{k:"ua",t:"尿酸",max:420},
+      {k:"hcy",t:"同型半胱"},{k:"hos",t:"医院"}
     ],
     labs:[
       { d:"2026-11-06", tc:4.23, tg:1.97, ldl:2.37, glu:5.64, hba:5.6, ua:407, hcy:"—", hos:"苏附二院" },
@@ -750,30 +789,35 @@ const HEALTH = [
 function renderHealth(){
   const box = document.getElementById("healthBody");
   if(!box) return;
-  box.innerHTML = HEALTH.map(p=>{
+  box.innerHTML = HEALTH.map((p,pi)=>{
     const ev = p.events.slice().sort((a,b)=> b.d.localeCompare(a.d)).map(e=>`<div class="hitem"><span class="hd">${esc(e.d)}</span><span class="hkind">${esc(e.k)}</span>${esc(e.text)}</div>`).join("");
     const vs = (p.visits && p.visits.length)
       ? p.visits.slice().sort((a,b)=> b.d.localeCompare(a.d)).map(v=>`<div class="hitem"><span class="hd">${esc(v.d)}</span><span class="hkind">复诊</span>${esc(v.hos||"")}${v.doc?" · "+esc(v.doc):""}${v.text?"："+esc(v.text):""}${v.med?"<br>用药："+esc(v.med):""}${v.next?"<br>下一步："+esc(v.next):""}</div>`).join("")
-      : `<div class="hempty">还没有复诊记录。就诊后说一句「复诊：日期-医院科室-结论」，我追加到这里。</div>`;
+      : `<div class="hempty">还没有就诊记录。看完医生说一句「复诊：日期-医院科室-结论」，我追加到这里。</div>`;
     const td = p.todos.map(t=>`<div class="hitem">· ${esc(t)}</div>`).join("");
-    const rows = p.labs.map(l=>{
-      const hi = (v, max)=> (typeof v === "number" && v > max) ? ' class="hi"' : '';
-      return `<tr><td class="dt">${l.d.slice(2)}</td><td${hi(l.tc,5.2)}>${l.tc}</td><td${hi(l.tg,1.7)}>${l.tg}</td><td${hi(l.ldl,3.4)}>${l.ldl}</td><td${hi(l.glu,6.11)}>${l.glu}</td><td${hi(l.hba,6)}>${l.hba}</td><td${hi(l.ua,420)}>${l.ua}</td><td>${l.hcy}</td><td style="color:#8b95a3">${esc(l.hos)}</td></tr>`;
-    }).join("");
+    const cols = p.labCols || [];
+    const rows = (p.labs||[]).map(l=> "<tr>" + cols.map(c=>{
+      let v = l[c.k];
+      if(v===undefined || v===null || v==="") v = "—";
+      let cls = "";
+      if(c.k === "d") cls = ' class="dt"';
+      else if(c.max && typeof v === "number" && v > c.max) cls = ' class="hi"';
+      return `<td${cls}>${esc(v)}</td>`;
+    }).join("") + "</tr>").join("");
     return `
-      <div class="hwho"><span class="hname">${esc(p.name)}</span>${p.tags.map(t=>`<span class="htag">${esc(t)}</span>`).join("")}</div>
+      <div class="hwho"${pi>0?' style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)"':''}><span class="hname">${esc(p.name)}</span>${p.tags.map(t=>`<span class="htag">${esc(t)}</span>`).join("")}</div>
       <div class="hsum">${esc(p.summary)}</div>
       <div class="hgrid">
         <div class="hbox"><h4>症状与检查时间线</h4>${ev}</div>
         <div class="hbox"><h4>就诊记录</h4>${vs}</div>
       </div>
       <div class="hbox" style="margin-top:12px"><h4>要办的事</h4>${td}</div>
-      <div class="hbox" style="margin-top:12px"><h4>血脂 · 血糖 · 尿酸 趋势（近两年）</h4>
+      <div class="hbox" style="margin-top:12px"><h4>${esc(p.labsTitle||"指标趋势")}</h4>
         <div class="lab-wrap"><table class="lab-t">
-          <thead><tr><th>日期</th><th>总胆固醇</th><th>甘油三酯</th><th>低密度</th><th>葡萄糖</th><th>糖化</th><th>尿酸</th><th>同型半胱</th><th>医院</th></tr></thead>
+          <thead><tr>${cols.map(c=>`<th>${esc(c.t)}</th>`).join("")}</tr></thead>
           <tbody>${rows}</tbody>
         </table></div>
-        <div class="hnote">${esc(p.labsRef)}；橙色为超出参考值。2026年4月起指标明显回落，11-06 仅甘油三酯 1.97 略高于 1.7。</div>
+        <div class="hnote">${esc(p.labsRef||"")}；橙色为超出参考值。</div>
       </div>`;
   }).join("");
 }
