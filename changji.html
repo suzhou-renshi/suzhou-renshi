@@ -230,6 +230,29 @@ body.tab #panel{display:block}
 .rep-acts .btn{flex:1;font-size:11.5px;padding:8px 0;border-radius:9px;border:none;background:var(--primary);color:#fff;font-weight:600;font-family:inherit}
 .rep-src-line{font-size:10px;color:var(--text2);margin-top:8px;line-height:1.6;border-top:1px solid var(--border);padding-top:7px}
 #repText{width:100%;margin-top:9px;border:1px dashed #cbd9e6;background:#f7fafc;border-radius:9px;padding:11px 12px;font-size:11.5px;line-height:1.75;color:#2c3e50;display:none;white-space:pre-wrap;word-break:break-word;font-family:inherit}
+.hrowp{display:flex;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px dashed var(--border);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hrowp:last-child{border-bottom:0}
+.hrowp:active{background:#f4f8fb}
+.hrowp .hp-av{width:26px;height:26px;border-radius:8px;object-fit:cover;object-position:50% 20%;flex:0 0 auto}
+.hrowp .hp-ini{width:26px;height:26px;border-radius:50%;background:var(--primary);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.hrowp .hp-t{flex:1;min-width:0}
+.hrowp .hp-n{font-size:12.5px;font-weight:700;color:var(--text)}
+.hrowp .hp-s{font-size:10.5px;color:var(--text2);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrowp .hp-a{color:#b9c2ce;font-size:12px;flex:0 0 auto}
+.sheet{position:fixed;inset:0;z-index:70;display:none}
+.sheet.on{display:block}
+.sheet-mask{position:absolute;inset:0;background:rgba(8,20,32,.48)}
+.sheet-c{position:absolute;left:0;right:0;bottom:0;max-height:80vh;overflow:auto;background:#fff;border-radius:16px 16px 0 0;padding:14px 16px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(10,25,40,.28)}
+.sh-h{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+.sh-h img{width:46px;height:46px;border-radius:12px;object-fit:cover;object-position:50% 20%;flex:0 0 auto}
+.sh-h .sh-ini{width:46px;height:46px;border-radius:12px;background:var(--primary);color:#fff;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.sh-h .sh-nm{font-size:16px;font-weight:800;line-height:1.3}
+.sh-h .sh-tp{font-size:11.5px;color:var(--text2);margin-top:2px;line-height:1.45}
+.sh-x{margin-left:auto;width:30px;height:30px;border-radius:9px;background:#eef3f8;color:var(--text2);border:none;font-size:14px;font-family:inherit;flex:0 0 auto}
+.sh-r{display:flex;gap:10px;font-size:12px;padding:6px 0;border-bottom:1px dashed var(--border);line-height:1.6}
+.sh-r:last-child{border-bottom:0}
+.sh-r em{flex:0 0 42px;font-style:normal;color:var(--text2);font-size:11px;padding-top:1px}
+.sh-r span{flex:1;min-width:0;word-break:break-word}
 .dayt{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--text2);margin:7px 0 3px;font-weight:700}
 .dayt b{color:#2b3f55;font-size:12px}
 .dayt .w{width:20px;height:20px;border-radius:7px;background:#e9f1f8;color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex:0 0 auto}
@@ -251,7 +274,7 @@ body.tab #panel{display:block}
     <div class="htitle">💼 工作</div>
     <div class="hdate">更新于 2026-11-28</div>
   </div>
-  <div class="hsub">客户 <b id="s-unit">-</b> · 对接人 <b id="s-people">-</b> · 班子 <b id="s-hr">-</b> · 项目 <b id="s-proj">-</b> · 笔记 <b id="s-note">-</b> · 人事 <b id="s-hrc">-</b></div>
+  <div class="hsub">客户 <b id="s-unit">-</b> · 对接人 <b id="s-people">-</b> · 班子 <b id="s-hr">-</b> · 项目 <b id="s-proj">-</b> · 笔记 <b id="s-note">-</b> · 领导 <b id="s-hrc">-</b></div>
   <div class="nav3 solo">
   <a class="hr-link" href="riji.html" target="_self">📔 日记</a>
   </div>
@@ -261,7 +284,7 @@ body.tab #panel{display:block}
   </div>
   <div class="tabbar" id="tabbar">
     <button data-t="quick" class="on">客户</button>
-    <button data-t="hr">人事</button>
+    <button data-t="hr">领导</button>
     <button data-t="notes">笔记</button>
     <button data-t="week">日程</button>
     <button data-t="report">周报</button>
@@ -805,12 +828,48 @@ function kvRender(t){
 }
 
 /* 人事（政要与国资 · 简版）：四组折叠 + 最近动态 */
+var HR_ALL=[];
+function hrPush(p){HR_ALL.push(p);return HR_ALL.length-1;}
+function hpAv(p){
+  return p.img?'<img class="hp-av" src="'+esc(p.img)+'" alt="" loading="lazy">'
+              :'<span class="hp-ini">'+esc((p.n||'?').slice(0,1))+'</span>';
+}
+function prow(p){
+  var idx=hrPush(p);
+  return '<div class="hrowp" data-hr="'+idx+'">'+hpAv(p)
+   +'<div class="hp-t"><div class="hp-n">'+esc(p.n)+'</div><div class="hp-s">'+esc(p.t||'')+'</div></div>'
+   +'<span class="hp-a">›</span></div>';
+}
+function showHrDetail(i){
+  var p=HR_ALL[i];if(!p)return;
+  var box=document.getElementById('hrSheet');
+  if(!box){box=document.createElement('div');box.id='hrSheet';box.className='sheet';document.body.appendChild(box);}
+  var rows=[];
+  function r(k,v){if(v&&v!=='—')rows.push('<div class="sh-r"><em>'+k+'</em><span>'+v+'</span></div>');}
+  r('职务',esc(p.t||''));
+  r('级别',esc(p.lv||''));
+  r('性别',esc(p.g||''));
+  r('出生',esc(p.b||''));
+  r('籍贯',esc(p.nj||''));
+  r('学历',esc(p.ed||''));
+  r('履历',esc(p.cv||''));
+  if(p.addr)r('地址','<a href="https://uri.amap.com/search?keyword='+encodeURIComponent('苏州 '+p.addr)+'" target="_blank" style="color:#0f766e">'+esc(p.addr)+' 导航 ›</a>');
+  var av=p.img?'<img src="'+esc(p.img)+'" alt="">':'<div class="sh-ini">'+esc((p.n||'?').slice(0,1))+'</div>';
+  box.innerHTML='<div class="sheet-mask"></div><div class="sheet-c"><div class="sh-h">'+av
+   +'<div><div class="sh-nm">'+esc(p.n)+'</div><div class="sh-tp">'+esc((p.t||'')+(p.lv?' · '+p.lv:''))+'</div></div>'
+   +'<button class="sh-x">✕</button></div>'+rows.join('')+'</div>';
+  box.classList.add('on');
+  box.querySelector('.sheet-mask').onclick=closeHrSheet;
+  box.querySelector('.sh-x').onclick=closeHrSheet;
+}
+function closeHrSheet(){var b=document.getElementById('hrSheet');if(b)b.classList.remove('on');}
 function kvHr(){
-  if(typeof HR_DATA==='undefined'||!HR_DATA)return '<div class="blk"><div class="rc" style="text-align:center;color:var(--text2);padding:18px 0;font-size:12px">人事数据未加载</div></div>';
+  if(typeof HR_DATA==='undefined'||!HR_DATA)return '<div class="blk"><div class="rc" style="text-align:center;color:var(--text2);padding:18px 0;font-size:12px">领导数据未加载</div></div>';
+  HR_ALL=[];
   var D=HR_DATA;
   var govD=D.gov||[],burD=D.bureau||[],soesD=D.soes||[],distD=D.dist||[];
-  var soeP=soesD.reduce(function(a,g){return a+g.people.length;},0);
-  var distP=distD.reduce(function(a,g){return a+g.people.length;},0);
+  var soeP=soesD.reduce(function(a,g){return a+(g.people||[]).length;},0);
+  var distP=distD.reduce(function(a,g){return a+(g.people||[]).length;},0);
   var h='<div class="band"><div class="box"><b>'+govD.length+'</b><span>市政府</span></div>'
    +'<div class="box"><b>'+burD.length+'</b><span>市局办</span></div>'
    +'<div class="box"><b>'+distD.length+'</b><span>区县</span></div>'
@@ -823,30 +882,31 @@ function kvHr(){
     });
     h+='</div></div>';
   }
-  function prow(p){
-    var av=p.img?'<img src="'+esc(p.img)+'" alt="" loading="lazy" style="width:24px;height:24px;border-radius:7px;object-fit:cover;object-position:50% 20%;flex:0 0 auto;margin-top:1px">':'<span class="av" style="width:24px;height:24px;border-radius:50%;background:var(--primary);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:0 0 auto">'+esc((p.n||'?').slice(0,1))+'</span>';
-    return '<div class="wrow" style="display:flex;gap:8px;align-items:flex-start">'+av+'<div style="min-width:0"><div class="wi" style="font-size:12px">'+esc(p.n)+' <span style="font-weight:400;color:var(--text2);font-size:10.5px">'+esc(p.t||'')+'</span></div></div></div>';
-  }
-  function grp(t,open,rows){
-    return '<div class="pgrp'+(open?' open':'')+'"><div class="pgrp-h"><span class="av">'+esc(t.slice(0,1))+'</span><span class="nm">'+esc(t)+'</span><span class="cnt"></span><span class="arw">▶</span></div><div class="pgrp-b"'+(open?'':' style="display:none"')+'>'+rows+'</div></div>';
-  }
-  h+='<div class="blk"><h3>市政府班子 <em>'+govD.length+' 人</em></h3>';
+  h+='<div class="blk"><h3>市政府班子 <em>'+govD.length+' 人 · 点开看履历</em></h3>';
   govD.forEach(function(p){h+=prow(p);});
   h+='</div>';
-  h+='<div class="blk"><h3>市局办 <em>'+burD.length+' 位一把手</em></h3>';
-  burD.forEach(function(p){h+=prow(p);});
+  h+='<div class="blk"><h3>市局办 <em>'+burD.length+' 家 · 点单位展开</em></h3>';
+  burD.forEach(function(u){
+    var lead=(u.people||[])[0];
+    h+='<div class="pgrp"><div class="pgrp-h"><span class="av">'+esc((u.name||'?').slice(0,1))+'</span><span class="nm" style="font-size:12.5px">'+esc(u.name)+'</span>'
+      +(lead?'<span class="cnt">'+esc(lead.n)+'</span>':'')
+      +'<span class="arw">▶</span></div><div class="pgrp-b" style="display:none">'
+      +(u.people||[]).map(function(p){return prow(p);}).join('')
+      +'</div></div>';
+  });
   h+='</div>';
   h+='<div class="blk"><h3>区县 <em>'+distD.length+' 区 · '+distP+' 人</em></h3>';
   distD.forEach(function(g){
-    h+=grp(g.name,false,g.people.map(prow).join(''));
+    h+='<div class="pgrp"><div class="pgrp-h"><span class="av">'+esc((g.name||'?').slice(0,1))+'</span><span class="nm" style="font-size:12.5px">'+esc(g.name)+'</span><span class="cnt">'+((g.people||[]).length)+' 人</span><span class="arw">▶</span></div><div class="pgrp-b" style="display:none">'+((g.people||[]).map(function(p){return prow(p);}).join(''))+'</div></div>';
   });
   h+='</div>';
   h+='<div class="blk"><h3>市属国资 <em>'+soesD.length+' 家 · '+soeP+' 人</em></h3>';
   soesD.forEach(function(g){
-    h+=grp(g.name,false,g.people.map(prow).join(''));
+    var lead=(g.people||[])[0];
+    h+='<div class="pgrp"><div class="pgrp-h"><span class="av">'+esc((g.name||'?').slice(0,1))+'</span><span class="nm" style="font-size:12.5px">'+esc(g.name)+'</span>'+(lead?'<span class="cnt">'+esc(lead.n)+'</span>':'')+'<span class="arw">▶</span></div><div class="pgrp-b" style="display:none">'+((g.people||[]).map(function(p){return prow(p);}).join(''))+'</div></div>';
   });
   h+='</div>';
-  h+='<div class="rep-src-line" style="border-top:0;padding-top:0">更新方式：对我说「更新人事」；完整履历见人员详情</div>';
+  h+='<div class="rep-src-line" style="border-top:0;padding-top:0">点上任何人看籍贯、履历、级别 · 更新说「更新人事」</div>';
   return h;
 }
 
@@ -892,6 +952,8 @@ document.getElementById('tabbar').addEventListener('click',function(e){
   if(!location.hash)kvSet('quick');
 });
 document.getElementById('panel').addEventListener('click',function(e){
+  var hp=e.target.closest('[data-hr]');
+  if(hp){showHrDetail(+hp.getAttribute('data-hr'));return;}
   var cp=e.target.closest('[data-act="copyrep"]');
   if(cp){kvCopyRep();return;}
   var ph=e.target.closest('.pgrp-h');
