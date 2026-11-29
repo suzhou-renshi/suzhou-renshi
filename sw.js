@@ -2,7 +2,7 @@
    - 首次打开后所有页面与已看过的头像进入本地缓存
    - 之后每次打开立即用缓存渲染，同时后台拉取最新版本；下次打开即自动更新
 */
-var CACHE = 'renshi-cache-v1';
+var CACHE = 'renshi-cache-v2';
 var BASE = new URL('./', self.registration.scope).pathname;
 var CORE = [BASE, BASE + 'index.html', BASE + 'data.js', BASE + 'changji.html', BASE + 'biji.html', BASE + 'riji.html', BASE + 'hub.html'];
 
