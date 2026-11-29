@@ -268,6 +268,11 @@ body.tab #panel{display:block}
 .toolbar .chip:active{background:#e8eff6}
 .toolbar .chip.biz{background:var(--primary);color:#fff;border-color:var(--primary);font-weight:600;padding:6px 12px;margin-bottom:0;border-radius:14px;border-left-width:1px}
 .toolbar .phr{margin:0 0 0}
+.catnav{display:flex;gap:5px;overflow-x:auto;padding:1px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.catnav::-webkit-scrollbar{display:none}
+.cn{flex:0 0 auto;font-size:11.5px;padding:5px 11px;border-radius:12px;background:var(--card);border:1px solid var(--border);color:#5c6672;font-family:inherit;cursor:pointer;white-space:nowrap}
+.cn:active{background:#e8eff6}
+.cn b{color:var(--primary);font-weight:600;margin-left:3px}
 .dayt{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--text2);margin:4px 0 2px;font-weight:700}
 .dayt b{color:#2b3f55;font-size:12px}
 .dayt .w{width:20px;height:20px;border-radius:7px;background:#e9f1f8;color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex:0 0 auto}
@@ -908,9 +913,11 @@ function kvNotes(){
   if(typeof NOTES==='undefined'||!NOTES||!NOTES.length)return '<div class="blk"><div class="rc" style="text-align:center;color:var(--text2);padding:18px 0;font-size:12px">还没有笔记 · 对我说「笔记-分类-标题-内容」</div></div>';
   var cats=[],byCat={};
   NOTES.forEach(function(n){var c=n.cat||'未分类';if(!byCat[c]){byCat[c]=[];cats.push(c);}byCat[c].push(n);});
-  var h='';
-  cats.forEach(function(c){
-    h+='<div class="blk"><h3>'+esc(c)+' <em>'+byCat[c].length+' 篇</em></h3>';
+  var h='<div class="catnav">'+cats.map(function(c,k){
+    return '<a class="cn" data-cn="'+k+'">'+esc(c)+'<b>'+byCat[c].length+'</b></a>';
+  }).join('')+'</div>';
+  cats.forEach(function(c,k){
+    h+='<div class="blk" id="notecat-'+k+'"><h3>'+esc(c)+' <em>'+byCat[c].length+' 篇</em></h3>';
     byCat[c].forEach(function(n){
       var slug=n.id||'';
       var body=String(n.body||'').replace(/\\n/g,'<br>');
@@ -945,6 +952,9 @@ document.getElementById('tabbar').addEventListener('click',function(e){
   if(!location.hash)kvSet('quick');
 });
 document.getElementById('panel').addEventListener('click',function(e){
+  var cn=e.target.closest('[data-cn]');
+  if(cn){var cel=document.getElementById('notecat-'+cn.getAttribute('data-cn'));
+    if(cel){var top=cel.getBoundingClientRect().top+window.scrollY-(document.querySelector('.toolbar').offsetHeight+8);window.scrollTo({top:top,behavior:'smooth'});}return;}
   var hp=e.target.closest('[data-hr]');
   if(hp){showHrDetail(+hp.getAttribute('data-hr'));return;}
   var cp=e.target.closest('[data-act="copyrep"]');
