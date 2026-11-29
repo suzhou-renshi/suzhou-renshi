@@ -54,9 +54,20 @@ h1{font-size:24px;font-weight:800;letter-spacing:2px}
 .block-title::before{content:"";width:4px;height:13px;background:var(--accent);border-radius:2px}
 .block-title .cnt{font-size:11px;color:var(--text2);font-weight:500;margin-left:auto}
 .people{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.person{border:1px solid #e9e5d8;border-radius:9px;padding:8px 10px;background:#fbfaf6}
-.person.has-av{padding-top:8px}
-.p-head{display:flex;align-items:center;gap:9px;margin-bottom:3px}
+.person{border:1px solid #e9e5d8;border-radius:9px;padding:7px 9px;background:#fbfaf6;align-self:start}
+.person.has-av{padding-top:7px}
+.p-head{display:flex;align-items:center;gap:9px;margin-bottom:2px}
+/* 紧凑人员行：信息少的人不占整卡 */
+.people.dense{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+.pmini{display:flex;align-items:baseline;gap:5px;border:1px solid #e9e5d8;border-radius:7px;padding:3px 9px;background:#fbfaf6;font-size:11px}
+.pmini .nm{font-size:12px;font-weight:700;color:var(--primary)}
+.pmini .pf{color:#9a8a6e;font-size:10px}
+.pmini .rl{color:#8a7d63;font-size:10px;white-space:nowrap}
+/* 卡内元信息合并一行 */
+.extras{display:flex;flex-wrap:wrap;gap:3px 8px;margin-top:3px;font-size:10px;line-height:1.5}
+.extras .px{color:#5c6672}
+.extras .px b{color:#92400e;font-weight:600}
+.extras .addr{display:inline-block;margin-top:0}
 .pav{flex:0 0 46px;width:46px;height:46px;border-radius:50%;overflow:hidden;background:#eef2f7;border:1px solid #dfe6ee;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .pav img{width:46px;height:46px;object-fit:cover;object-position:50% 20%;display:block}
 .p-body{flex:1;min-width:0}
@@ -348,29 +359,59 @@ function tagsHtml(t){return (t||[]).map(function(x){
   else if(/分管|项目|办公|条线|调任|资产/.test(x))c='t-biz';
   else if(/移动|风险/.test(x))c='t-risk';
   return '<span class="tag '+c+'">'+esc(x)+'</span>';}).join('');}
+function deptPeopleHtml(dept,people,daddr,withCnt,noTitle){
+  var lean=people.filter(function(p){return personIsLean(p);});
+  var full=people.filter(function(p){return !personIsLean(p);});
+  var h='<div class="dept-sub">';
+  if(!noTitle)h+='<div class="dt">'+esc(dept)+(withCnt?' <span style="font-size:10px;color:#9a8a6e">'+people.length+'人</span>':'')+(daddr?(' <a class="addr" style="font-size:10px;margin:0 0 0 4px" href="https://uri.amap.com/search?keyword='+encodeURIComponent('苏州 '+daddr)+'" target="_blank" rel="noopener">📍 '+esc(daddr)+'</a>'):'')+'</div>';
+  if(full.length)h+='<div class="people">'+full.map(function(p){return fullPerson(p,false);}).join('')+'</div>';
+  if(lean.length)h+='<div class="people dense">'+lean.map(function(p){return miniPerson(p);}).join('')+'</div>';
+  return h+'</div>';
+}
+function personAge(p){var m=/^(\d{4})[./](\d{1,2})(?:[./](\d{1,2}))?/.exec(p.birth||'');if(!m)return'';var by=+m[1],bm=+m[2],bd=m[3]?+m[3]:1,n=new Date(),a=n.getFullYear()-by;if(n.getMonth()+1<bm||(n.getMonth()+1===bm&&n.getDate()<bd))a--;return(a>0&&a<120)?a+'岁':'';}
+function personIsLean(p){
+  return !p.img&&!p.pn&&!p.mn&&!(p.memo&&p.memo.length)&&!p.addr&&!(p.tags&&p.tags.length)&&(!p.track||p.track==='—')&&!p.hometown&&!p.education&&!p.level;
+}
 function personHtml(p,isHr){
-  var age='';
-  if(p.birth){var m=/^(\d{4})[./](\d{1,2})(?:[./](\d{1,2}))?/.exec(p.birth||'');if(m){var by=+m[1],bm=+m[2],bd=m[3]?+m[3]:1,n=new Date(),a=n.getFullYear()-by;if(n.getMonth()+1<bm||(n.getMonth()+1===bm&&n.getDate()<bd))a--;if(a>0&&a<120)age=a+'岁';}}
-  var nameAge=(!isHr&&p.birth)?('<span class="pf">（'+esc(p.birth)+(age?' · '+age:'')+'）</span>'):'';
+  return personIsLean(p)&&!isHr?miniPerson(p):fullPerson(p,isHr);
+}
+function miniPerson(p){
+  var age=personAge(p);
+  var b=(p.birth||'').replace(/\//g,'.').replace(/^\d{4}\./,'');
+  var bs=b?(b+(age&&b.indexOf('岁')<0?'·'+age:'')):(age||'');
+  return '<span class="pmini"><span class="nm">'+esc(p.name)+'</span>'+((p.rl||p.post)?'<span class="rl">'+esc(shortRl(p.rl||p.post))+'</span>':'')+(bs?'<span class="pf">'+esc(bs)+'</span>':'')+'</span>';
+}
+function shortRl(r){
+  r=String(r||'');
+  var cut=[['电信同事 · ','同事·'],['电信同事','同事'],['电信集团 AI 公司','集团AI'],['苏州项目接口人','项目接口']];
+  cut.forEach(function(c){r=r.split(c[0]).join(c[1]);});
+  return r.length>10?r.slice(0,10):r;
+}
+function fullPerson(p,isHr){
+  var age=personAge(p);
   var av=p.img?('<div class="pav"><img loading="lazy" src="'+esc(p.img)+'" alt=""></div>'):'';
+  var birthTag=p.birth?'（'+esc(p.birth)+(age?' · '+age+'）':'）'):'';
   var h='<div class="person'+(av?' has-av':'')+'">';
-  var title='<div class="p-top"><span class="nm">'+esc(p.name)+'</span>'+nameAge+(p.g&&p.g!=='—'?'<span class="pf">'+esc(p.g)+'</span>':'')+'</div>';
+  var title='<div class="p-top"><span class="nm">'+esc(p.name)+'</span><span class="pf">'+birthTag+(p.g&&p.g!=='—'?'·'+esc(p.g):'')+'</span></div>';
   if(av){h+='<div class="p-head">'+av+title+'</div>';}else{h+=title;}
   h+=(p.rl||p.post)?'<span class="rl">'+esc(p.rl||p.post)+'</span>':'';
-  if(p.tags&&p.tags.length)h+='<div class="tags">'+tagsHtml(p.tags)+'</div>';
   if(isHr){
-    h+='<div class="hr-meta">';
-    if(p.level)h+='<span class="m"><span class="k">级别</span> <span class="v">'+esc(p.level)+'</span></span>';
-    if(p.birth)h+='<span class="m"><span class="k">出生</span> <span class="v">'+esc(p.birth)+(age?'（'+age+'）':'')+'</span></span>';
-    if(p.hometown)h+='<span class="m"><span class="k">籍贯</span> <span class="v">'+esc(p.hometown)+'</span></span>';
-    if(p.education)h+='<span class="m"><span class="k">学历</span> <span class="v">'+esc(p.education)+'</span></span>';
-    h+='</div>';
-    if(p.track)h+='<div class="hr-track"><span class="k">轨迹</span> '+esc(p.track)+'</div>';
+    var parts=[];
+    if(p.level)parts.push('<span class="m"><span class="k">级别</span> <span class="v">'+esc(p.level)+'</span></span>');
+    if(p.birth)parts.push('<span class="m"><span class="k">出生</span> <span class="v">'+esc(p.birth)+(age?'（'+age+'）':'')+'</span></span>');
+    if(p.hometown)parts.push('<span class="m"><span class="k">籍贯</span> <span class="v">'+esc(p.hometown)+'</span></span>');
+    if(p.education)parts.push('<span class="m"><span class="k">学历</span> <span class="v">'+esc(p.education)+'</span></span>');
+    if(parts.length)h+='<div class="hr-meta">'+parts.join('')+'</div>';
+    if(p.track&&p.track!=='—')h+='<div class="hr-track"><span class="k">轨迹</span> '+esc(p.track)+'</div>';
+  }else{
+    var ex=[];
+    if(p.pn)ex.push('<span class="px"><b>📋</b> '+esc(p.pn)+'</span>');
+    if(p.mn)ex.push('<span class="px"><b>💡</b> '+esc(p.mn)+'</span>');
+    if(p.addr)ex.push('<a class="addr" href="https://uri.amap.com/search?keyword='+encodeURIComponent('苏州 '+p.addr)+'" target="_blank" rel="noopener">📍 '+esc(p.addr)+'</a>');
+    if(ex.length)h+='<div class="extras">'+ex.join('')+'</div>';
+    if(p.memo&&p.memo.length)h+='<div class="pl memo" style="display:block;white-space:normal">📅 '+esc(p.memo[0].d)+' '+esc(p.memo[0].t)+noteLink(p.memo[0])+'</div>';
+    if(p.tags&&p.tags.length)h+='<div class="tags">'+tagsHtml(p.tags)+'</div>';
   }
-  if(p.pn)h+='<span class="pn">'+esc(p.pn)+'</span>';
-  if(p.mn)h+='<span class="mn">💡 记忆：'+esc(p.mn)+'</span>';
-  if(p.memo&&p.memo.length)h+='<div class="pl memo" style="display:block;white-space:normal">📅 '+esc(p.memo[0].d)+' '+esc(p.memo[0].t)+noteLink(p.memo[0])+'</div>';
-  if(p.addr)h+='<a class="addr" href="https://uri.amap.com/search?keyword='+encodeURIComponent('苏州 '+p.addr)+'" target="_blank" rel="noopener">📍 '+esc(p.addr)+'</a>';
   return h+'</div>';
 }
 function projItem(p,id){
@@ -390,9 +431,7 @@ function render(list){
       var pc=0;u.depts.forEach(function(d){pc+=d.people.length;});
       var contactHtml='<div class="block"><div class="block-title">业务分类 · 公司 <span class="cnt">'+pc+' 家</span></div>';
       u.depts.forEach(function(d){
-        contactHtml+='<div class="dept-sub"><div class="dt">'+esc(d.dept)+'</div><div class="people">';
-        d.people.forEach(function(p){contactHtml+=personHtml(p,false);});
-        contactHtml+='</div></div>';
+        contactHtml+=deptPeopleHtml(d.dept,d.people,d.addr);
       });
       contactHtml+='</div>';
       var addrTag=(u.addr)?(' <a class="addr" style="margin-left:4px" href="https://uri.amap.com/search?keyword='+encodeURIComponent('苏州 '+u.addr)+'" target="_blank" rel="noopener">📍 '+esc(u.addr.replace(/（恒冠机房·待确认）/,''))+'</a>') : (u.addr==='')?'':'';
@@ -414,14 +453,10 @@ function render(list){
     var contactHtml='<div class="block"><div class="block-title">'+contactTitle+' <span class="cnt">'+pcount+'人</span></div>';
     if(u.depts&&u.depts.length){
       u.depts.forEach(function(d){
-        contactHtml+='<div class="dept-sub"><div class="dt">'+esc(d.dept)+' <span style="font-size:10px;color:#9a8a6e">'+d.people.length+'人</span>'+(d.addr?(' <a class="addr" style="font-size:10px;margin:0 0 0 4px" href="https://uri.amap.com/search?keyword='+encodeURIComponent('苏州 '+d.addr)+'" target="_blank" rel="noopener">📍 '+esc(d.addr)+'</a>'):'')+'</div><div class="people">';
-        d.people.forEach(function(p){contactHtml+=personHtml(p,false);});
-        contactHtml+='</div></div>';
+        contactHtml+=deptPeopleHtml(d.dept,d.people,d.addr,true);
       });
     }else if(u.flat&&u.flat.length){
-      contactHtml+='<div class="people">';
-      u.flat.forEach(function(p){contactHtml+=personHtml(p,false);});
-      contactHtml+='</div>';
+      contactHtml+=deptPeopleHtml('条线对接',u.flat,'',false,true);
     }else{
       contactHtml+='<div style="font-size:11px;color:#999;padding:4px 0">暂无在册对接人 · 持续拓展中</div>';
     }
