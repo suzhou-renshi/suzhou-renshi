@@ -8,12 +8,13 @@
 <title>我的日记本 · 记录与总结</title>
 <style>
   :root{
-    --bg:#f7f5f0; --card:#ffffff; --ink:#333b46; --sub:#7d8794; --line:#e8e3d8;
-    --brand:#3c5a78; --brand2:#5c7c9e; --shadow:0 6px 20px rgba(51,59,70,.07);
+    --bg:#f3f5f8; --card:#ffffff; --ink:#1e2b3a; --sub:#7b8a9b; --line:#e4e9ef;
+    --brand:#0e5a8a; --brand2:#0f766e; --shadow:0 1px 3px rgba(16,36,56,.08);
+    --hdr1:#1c3450; --hdr2:#0e2438;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html{scroll-behavior:smooth;}
-  body{margin:0;background:linear-gradient(180deg,#f1eee7 0%,#f7f5f0 240px,#f7f5f0 100%);
+  body{margin:0;background:var(--bg);
     color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
     line-height:1.7;font-size:15px;}
   .wrap{max-width:840px;margin:0 auto;padding:0 16px 80px;}
@@ -23,8 +24,8 @@
   .kblink{display:inline-block;margin:12px 6px 0 0;font-size:11.5px;color:#fff;background:linear-gradient(135deg,#2a3f5f,#0e2a47);padding:5px 14px;border-radius:14px;border:1px solid rgba(14,42,71,.35);text-decoration:none;box-shadow:0 2px 6px rgba(14,42,71,.18)}
   .brand{font-size:12px;letter-spacing:2px;color:var(--brand);font-weight:700;text-transform:uppercase;}
   h1{margin:6px 0 4px;font-size:27px;letter-spacing:1px;font-weight:800;}
-  .lead{color:var(--sub);font-size:13.5px;margin:0;}
-  .stats{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;}
+  .lead{display:none}
+  .stats{display:none}
   .stat{flex:1;min-width:96px;background:var(--card);border:1px solid var(--line);border-radius:14px;
     padding:12px 14px;box-shadow:var(--shadow);}
   .stat b{display:block;font-size:20px;color:var(--brand);font-weight:800;line-height:1.25;}
@@ -124,7 +125,7 @@
   .sbtns{display:flex;gap:8px;margin:10px 0 8px;}
   .sbtns button{margin:0;flex:1;width:auto;}
   .sbtns button.ghost{background:#fff;color:var(--brand);border:1px solid var(--line);box-shadow:none;font-size:13.5px;}
-  .sbtns button.ghost:hover{background:#f3f1e9;color:var(--brand2);}
+  .sbtns button.ghost:hover{background:#eef3f8;color:var(--brand2);}
   .snote{font-size:11.5px;color:#9a8a6e;margin:8px 0 0;line-height:1.6;}
   .sleep-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 8px;}
   .sstat{background:#f7f5ee;border:1px solid var(--line);border-radius:12px;padding:10px 10px;}
@@ -156,7 +157,7 @@
   .fvisits{margin-top:10px;border-top:1px dashed var(--line);padding-top:9px;}
   .fv-row{font-size:13px;color:#4b5563;margin-top:6px;}
   .fv-row .d{font-weight:700;color:var(--ink);margin-right:8px;}
-  .fmemo{margin-top:8px;font-size:12px;color:#9a8a6e;background:#faf7ef;border-left:3px solid #e8c97a;border-radius:0 8px 8px 0;padding:6px 10px;}
+  .fmemo{margin-top:8px;font-size:12px;color:#9a8a6e;background:#f3f7fa;border-left:3px solid #0f766e;border-radius:0 8px 8px 0;padding:6px 10px;}
   .fdishes{margin-top:10px;border-top:1px dashed var(--line);padding-top:9px;}
   .fdishes summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:5px;font-size:12px;color:var(--brand);font-weight:700;}
   .fdishes summary::-webkit-details-marker{display:none;}
@@ -177,10 +178,7 @@
   .hidden{display:none !important;}
 
   /* ===== 右上角菜单（其他看板 / 本页导航） ===== */
-  #menuBtn{position:fixed;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:46;width:42px;height:42px;
-    border:1px solid #dde3ea;border-radius:13px;background:rgba(255,255,255,.92);color:#5c6d80;font-size:19px;
-    line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(51,59,70,.12);
-    font-family:inherit;cursor:pointer}
+  #menuBtn{width:34px;height:34px;flex:0 0 auto;border:none;background:rgba(255,255,255,.12);color:#fff;border-radius:10px;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;font-family:inherit;cursor:pointer}
   #menuBtn:active{transform:scale(.95)}
   #dimMask{position:fixed;inset:0;background:rgba(30,38,48,.42);opacity:0;pointer-events:none;transition:opacity .2s;z-index:47}
   #dimMask.on{opacity:1;pointer-events:auto}
@@ -194,7 +192,7 @@
   #side .gl{font-size:10.5px;letter-spacing:1.5px;color:var(--sub);font-weight:700;padding:14px 8px 7px}
   #side a.si{display:flex;align-items:center;gap:11px;padding:12px 12px;border-radius:11px;text-decoration:none;
     color:var(--ink);font-size:14px;line-height:1.35;background:#fff;border:1px solid var(--line);margin-bottom:7px}
-  #side a.si:active{background:#f1eee7}
+  #side a.si:active{background:#f3f5f8}
   #side a.si .ic{flex:0 0 auto;width:26px;text-align:center;font-size:15px}
   #side a.si .tx{flex:1}
   #side a.si .ar{color:#b9c2ce;font-size:13px}
@@ -216,11 +214,11 @@
   .hmain{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow);}
   .hwho{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
   .hname{font-size:16px;font-weight:700;color:var(--ink);}
-  .htag{font-size:11.5px;padding:2px 8px;border-radius:6px;background:#f3f1e9;color:#7a6a4f;border:1px solid var(--line);}
-  .hsum{margin-top:10px;font-size:13px;color:#5c6470;line-height:1.8;background:#faf7ef;border-left:3px solid #e8c97a;border-radius:0 8px 8px 0;padding:9px 12px;}
+  .htag{font-size:11.5px;padding:2px 8px;border-radius:6px;background:#eef3f8;color:#7a6a4f;border:1px solid var(--line);}
+  .hsum{margin-top:10px;font-size:13px;color:#5c6470;line-height:1.8;background:#f3f7fa;border-left:3px solid #0f766e;border-radius:0 8px 8px 0;padding:9px 12px;}
   .hgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;}
   @media(max-width:700px){.hgrid{grid-template-columns:1fr;}}
-  .hbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fdfcf9;}
+  .hbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#ffffff;}
   .hbox h4{margin:0 0 8px;font-size:12.5px;color:var(--brand);letter-spacing:.6px;}
   .hitem{padding:9px 0;border-bottom:1px dashed var(--line);font-size:12.5px;line-height:1.75;color:#4c5563;}
   .hitem:last-child{border-bottom:none;padding-bottom:0;}
@@ -229,7 +227,7 @@
   .lab-wrap{overflow-x:auto;margin-top:4px;-webkit-overflow-scrolling:touch;}
   .lab-t{border-collapse:collapse;width:100%;font-size:11.5px;min-width:540px;}
   .lab-t th,.lab-t td{border-bottom:1px solid var(--line);padding:6px 5px;text-align:center;white-space:nowrap;}
-  .lab-t th{background:#f7f5f0;color:#7d8794;font-weight:600;}
+  .lab-t th{background:#f3f5f8;color:#7d8794;font-weight:600;}
   .lab-t td.hi{color:#c0761a;font-weight:700;}
   .lab-t td.dt{color:#5c6470;font-weight:600;}
   .hnote{font-size:11.5px;color:#9a8a6e;margin-top:8px;line-height:1.65;}
@@ -238,7 +236,6 @@
 </head>
 <body>
 
-<button id="menuBtn" aria-label="菜单">☰</button>
 <div id="dimMask"></div>
 <aside id="side">
   <div class="sh">📔 我的日记本</div>
@@ -260,18 +257,20 @@
   </div>
   <div class="sf">顶部按钮和这里都能跳转，两边都保留</div>
 </aside>
+<header class="top">
+  <div class="hbar">
+    <div class="htitle">📔 我的日记本</div>
+    <button id="menuBtn" aria-label="菜单">☰</button>
+  </div>
+  <div class="hsub2"><span id="stats"></span></div>
+  <div class="hlinks">
+    <a href="changji.html">📇 常记</a>
+    <a href="biji.html">📘 笔记</a>
+    <a href="https://suzhou-renshi.github.io/suzhou-renshi/">🏛 人事</a>
+  </div>
+</header>
+
 <div class="wrap">
-  <header class="top">
-    <div class="brand">DAILY JOURNAL</div>
-    <h1>我的日记本</h1>
-    <p class="lead">个人维度 · 生活 / 作息 / 餐厅。按日期记录 · 自动归纳，想到什么说一句「日常记录 …」即可追加。</p>
-    <div class="stats" id="stats"></div>
-    <div style="margin-top:12px">
-      <a class="kblink" href="changji.html">📇 常记看板 →</a>
-      <a class="kblink" href="biji.html">📘 笔记看板 →</a>
-      <a class="kblink" href="https://suzhou-renshi.github.io/suzhou-renshi/">🏛 人事看板 →</a>
-    </div>
-  </header>
 
   <div class="bar">
     <details class="phr"><summary>📌 常用短语速查 · 怎么让我记录</summary>
@@ -398,10 +397,7 @@ function renderStats(){
   const days = new Set(ENTRIES.map(e=>e.date)).size;
   const total = ENTRIES.length;
   const last = ENTRIES.length ? ENTRIES.map(e=>e.date).sort().slice(-1)[0] : "—";
-  document.getElementById("stats").innerHTML = `
-    <div class="stat"><b>${days}</b><span>记录天数</span></div>
-    <div class="stat"><b>${total}</b><span>心得条数</span></div>
-    <div class="stat"><b style="font-size:16px">${last}</b><span>最新记录</span></div>`;
+  document.getElementById("stats").innerHTML = `记录 ${days} 天 · 心得 ${total} 条 · 最新 ${last} · 生活 / 作息 / 餐厅档案`;
 }
 
 function renderNav(groups){
