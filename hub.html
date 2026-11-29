@@ -33,11 +33,20 @@ h1{font-size:18px;font-weight:800;margin:3px 0 1px;letter-spacing:.3px}
 .sec-h span{margin-left:auto;font-size:10px;color:var(--sub)}
 .card{background:var(--card);border-radius:13px;box-shadow:var(--shadow);padding:12px 13px}
 /* 周报 */
-.rep-head{display:flex;align-items:center;gap:8px}
-.rep-head .t{font-size:13px;font-weight:700}
-.btn{margin-left:auto;font-size:11.5px;padding:7px 13px;border-radius:9px;border:none;background:var(--pri);color:#fff;font-weight:600}
+.ppick{display:flex;gap:6px;margin-bottom:9px}
+.ppick button{flex:1;font-size:11.5px;padding:6px 0;border-radius:9px;border:1px solid #d8e6f1;background:#eef4f9;color:var(--sub)}
+.ppick button.on{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:700}
+.wrow{padding:7px 0;border-bottom:1px dashed var(--line)}
+.wrow:last-child{border-bottom:0}
+.wrow .wi{font-size:12.5px;font-weight:700;color:#24384f;line-height:1.5}
+.wrow .wd{font-size:11.5px;color:#4a5c70;margin-top:2px;line-height:1.6}
+.wrow .wn{font-size:10.5px;color:var(--acc);margin-top:2px}
+.wrow .wn b{font-weight:700}
+.rep-acts{display:flex;gap:7px;margin-top:9px}
+.btn{flex:1;font-size:11.5px;padding:8px 0;border-radius:9px;border:none;background:var(--pri);color:#fff;font-weight:600}
+.btn.ghost{background:#eef4f9;color:var(--pri);border:1px solid #d8e6f1}
 .btn:active{opacity:.85}
-.rep-tip{font-size:10.5px;color:var(--sub);margin-top:5px;line-height:1.6}
+.rep-src-line{font-size:10px;color:var(--sub);margin-top:8px;line-height:1.6;border-top:1px solid var(--line);padding-top:7px}
 #repText{width:100%;margin-top:9px;border:1px dashed #cbd9e6;background:#f7fafc;border-radius:9px;padding:11px 12px;font-size:11.5px;line-height:1.75;color:#2c3e50;display:none;white-space:pre-wrap;word-break:break-word;font-family:inherit}
 /* 列表 */
 .row{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px dashed var(--line)}
@@ -52,20 +61,20 @@ h1{font-size:18px;font-weight:800;margin:3px 0 1px;letter-spacing:.3px}
 .row .am{flex:0 0 auto;font-size:11px;color:var(--gold);font-weight:700}
 .empty{font-size:11.5px;color:var(--sub);text-align:center;padding:14px 0}
 .daygrp{margin:0}
-.dayt{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--sub);margin:10px 0 5px;font-weight:700}
+.dayt{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--sub);margin:7px 0 3px;font-weight:700}
 .dayt b{color:#2b3f55;font-size:12px}
 .dayt .w{width:20px;height:20px;border-radius:7px;background:#e9f1f8;color:var(--pri);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex:0 0 auto}
 .dayt.tom b{color:#1b4a76}
 .dayt.tom .w{background:#ffe9bd;color:#8a5a10}
 .dayt .tail{margin-left:auto;font-weight:400;font-size:10px}
-.task{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:12.5px;line-height:1.55}
+.task{display:flex;align-items:flex-start;gap:7px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:12px;line-height:1.5}
 .task:last-child{border-bottom:0}
-.task .cb{flex:0 0 auto;width:16px;height:16px;border:1.6px solid #c3d2e0;border-radius:5px;margin-top:2px}
+.task .cb{flex:0 0 auto;width:15px;height:15px;border:1.5px solid #c3d2e0;border-radius:5px;margin-top:2px}
 .task .tx{flex:1;min-width:0;word-break:break-word}
-.task.hit{background:linear-gradient(90deg,#fff7e8,rgba(255,247,232,.25));border-radius:8px;border-bottom-color:transparent;margin:0 -6px;padding:8px 6px}
+.task.hit{background:linear-gradient(90deg,#fff7e8,rgba(255,247,232,.25));border-radius:7px;border-bottom-color:transparent;margin:0 -5px;padding:6px 5px}
 .task.hit .cb{border-color:#d9a13c;background:#fff}
 .task.hit .tx{font-weight:600;color:#4a3507}
-.sched-tip{font-size:10.5px;color:var(--sub);text-align:center;padding:8px 0 2px}
+.sched-tip{font-size:10px;color:var(--sub);text-align:center;padding:6px 0 0}
 .foot{text-align:center;font-size:10px;color:#9fb0c0;padding:16px 0 4px;line-height:1.8}
 #toast{position:fixed;left:50%;bottom:70px;transform:translate(-50%,8px);background:#1e2b3a;color:#fff;font-size:12px;padding:8px 15px;border-radius:9px;opacity:0;pointer-events:none;transition:.2s;z-index:60}
 #toast.on{opacity:.95;transform:translate(-50%,0)}
@@ -87,14 +96,16 @@ h1{font-size:18px;font-weight:800;margin:3px 0 1px;letter-spacing:.3px}
 
 <div class="wrap">
   <div class="sec">
-    <div class="sec-h"><h2>本周汇报 · 一键复制</h2><span>发领导直接用</span></div>
+    <div class="sec-h"><h2>本周汇报 · 一键复制</h2><span id="rep-src"></span></div>
     <div class="card">
-      <div class="rep-head">
-        <span class="t">生成这周的客户进展</span>
-        <button class="btn" id="repBtn">生成并复制</button>
+      <div class="ppick" id="ppick"></div>
+      <div id="weekList"></div>
+      <div class="rep-acts">
+        <button class="btn" id="repBtn">复制本周小结</button>
+        <button class="btn ghost" id="repAuto">按常记商机汇总</button>
       </div>
-      <div class="rep-tip">按常记看板自动汇总：本周有进展的商机、新签、待催重点、在跟总额。生成后直接粘到微信或周报里，改几句就能发。</div>
       <div id="repText"></div>
+      <div class="rep-src-line" id="repSrc"></div>
     </div>
   </div>
 
@@ -120,6 +131,7 @@ h1{font-size:18px;font-weight:800;margin:3px 0 1px;letter-spacing:.3px}
 
 <script src="kv_data.js"></script>
 <script src="schedule.js"></script>
+<script src="weekly.js"></script>
 <script>
 var DATA = KV_DATA;
 var NOTES = [{"cat": "TeleAgent", "title": "头像更换办法（自己传图，不经智能体）", "d": "2026-11-28", "i": 0}, {"cat": "纪要", "title": "名城拜访交流纪要（戴峰主任/黄主任 · 50分钟录音转写整理）", "d": "2026-11-27", "i": 1}, {"cat": "纪要", "title": "名城展厅展陈 · 会议结论（详细版）", "d": "2026-11-27", "i": 2}, {"cat": "TeleAgent", "title": "提示词 · 语音类会议纪要的事实整理", "d": "2026-11-28", "i": 3}, {"cat": "TeleAgent", "title": "笔记看板 vs 手机笔记软件：优势与边界", "d": "2026-11-28", "i": 4}, {"cat": "TeleAgent", "title": "常用入口（链接 · 持续补充）", "d": "2026-11-28", "i": 5}];
@@ -213,7 +225,40 @@ fetch('biji.html',{cache:'no-store'}).then(function(r){return r.text();}).then(f
   if(arr.length)paintNotes(arr);
 }).catch(function(){});
 
-/* 一键周报 */
+/* 周报（腾讯《工作周小结》为源） */
+var CURP=0;
+function esc2(x){return x;}
+function weekText(){
+  var P=WEEK.people[CURP];
+  var ls=['【工作周小结 · '+WEEK.tab+' · '+P.name+'】'];
+  P.rows.forEach(function(r,k){
+    var line=(k+1)+'. '+r.item+'：'+r.done;
+    if(r.next)line+='（下周：'+r.next+'）';
+    ls.push(line);
+  });
+  return ls.join('\n');
+}
+function renderWeek(){
+  var P=WEEK.people[CURP];
+  var h='<div class="ppick">'+WEEK.people.map(function(x,k){return '<button data-p="'+k+'"'+(k===CURP?' class="on"':'')+'>'+esc(x.name)+'</button>';}).join('')+'</div>';
+  h+=P.rows.map(function(r){return '<div class="wrow"><div class="wi">'+esc(r.item)+'</div><div class="wd">'+esc(r.done)+'</div>'+(r.next?'<div class="wn"><b>下周</b> '+esc(r.next)+'</div>':'')+'</div>';}).join('');
+  document.getElementById('weekList').innerHTML=h;
+  document.getElementById('rep-src').textContent=WEEK.tab+' 周';
+  document.getElementById('repSrc').textContent='来源：腾讯文档《工作周小结（国资）》'+WEEK.tab+' 页签 · 快照 '+WEEK.synced+' · 对我说「同步周报」更新，每天 18:00 自动同步';
+}
+function copyAny(txt,msg){
+  var box=document.getElementById('repText');
+  box.textContent=txt; box.style.display='block';
+  function done(){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');setTimeout(function(){t.classList.remove('on');},1800);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){fb();});}else{fb();}
+  function fb(){
+    var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done();}catch(e){var t=document.getElementById('toast');t.textContent='请长按文字手动复制';t.classList.add('on');setTimeout(function(){t.classList.remove('on');},2000);}
+    document.body.removeChild(ta);
+  }
+}
+if(typeof WEEK!=='undefined'&&WEEK&&WEEK.people){renderWeek();}
+/* 一键周报（常记商机自动汇总，备用） */
 function buildReport(){
   var lines=[];
   lines.push('【本周客户进展】'+(mmm)+'/'+(d.getDate())+' 周'+wd);
@@ -232,20 +277,12 @@ function buildReport(){
   }
   return lines.join('\n');
 }
-document.getElementById('repBtn').onclick=function(){
-  var txt=buildReport();
-  var box=document.getElementById('repText');
-  box.textContent=txt; box.style.display='block';
-  function done(){var t=document.getElementById('toast');t.textContent='已复制，去微信粘贴';t.classList.add('on');setTimeout(function(){t.classList.remove('on');},1800);}
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(txt).then(done,function(){fallback();});
-  }else{fallback();}
-  function fallback(){
-    var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();
-    try{document.execCommand('copy');done();}catch(e){var t=document.getElementById('toast');t.textContent='请长按文字手动复制';t.classList.add('on');setTimeout(function(){t.classList.remove('on');},2000);}
-    document.body.removeChild(ta);
-  }
-};
+document.getElementById('repBtn').onclick=function(){copyAny(weekText(),'周小结已复制，去微信粘贴');};
+document.getElementById('repAuto').onclick=function(){copyAny(buildReport(),'商机汇总已复制');};
+document.getElementById('weekList').addEventListener('click',function(e){
+  var b=e.target.closest('[data-p]');if(!b)return;
+  CURP=+b.getAttribute('data-p');renderWeek();
+});
 </script>
 </body>
 </html>
