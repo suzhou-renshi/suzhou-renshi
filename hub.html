@@ -33,12 +33,21 @@ h1{font-size:18px;font-weight:800;margin:3px 0 1px;letter-spacing:.3px}
 .sec-h span{margin-left:auto;font-size:10px;color:var(--sub)}
 .card{background:var(--card);border-radius:13px;box-shadow:var(--shadow);padding:12px 13px}
 /* 周报 */
-.ppick{display:flex;gap:6px;margin-bottom:9px}
-.ppick button{flex:1;font-size:11.5px;padding:6px 0;border-radius:9px;border:1px solid #d8e6f1;background:#eef4f9;color:var(--sub)}
-.ppick button.on{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:700}
-.wrow{padding:9px 2px 8px;border-bottom:1px dashed #dce4ec}
+.pgrp{border:1px solid #e3eaf1;border-radius:11px;margin-bottom:8px;overflow:hidden;background:#fbfdfe}
+.pgrp-h{display:flex;align-items:center;gap:7px;padding:9px 11px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.pgrp-h:active{background:#f1f6fa}
+.pgrp-h .av{width:24px;height:24px;border-radius:50%;background:var(--pri);color:#fff;font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.pgrp-h .nm{font-size:13px;font-weight:700;color:#24384f}
+.pgrp-h .cnt{font-size:10px;color:var(--sub)}
+.pgrp-h .newn{font-size:9.5px;color:#0f766e;background:#e2f5f0;padding:1px 7px;border-radius:6px;font-weight:700}
+.pgrp-h .arw{margin-left:auto;font-size:10px;color:#9fb0c0;transition:transform .18s}
+.pgrp[open] .pgrp-h .arw, .pgrp.open .pgrp-h .arw{transform:rotate(90deg)}
+.pgrp-b{padding:0 10px 7px}
+.pgrp-b .wrow:first-child{border-top:1px dashed #dce4ec}
+.wrow{padding:8px 2px;border-bottom:1px dashed #dce4ec}
 .wrow:last-child{border-bottom:0}
 .wrow .wi{font-size:12.5px;font-weight:700;color:#24384f;line-height:1.5}
+.wrow .ni{display:inline-block;font-style:normal;font-size:9px;color:#0f766e;background:#e2f5f0;padding:0 5px;border-radius:4px;margin-left:6px;vertical-align:1.5px;font-weight:800}
 .wrow .wd{font-size:11.5px;color:#4a5c70;margin-top:3px;line-height:1.65}
 .wrow .wn{font-size:10.5px;color:var(--acc);margin-top:2px}
 .wrow .wn b{font-weight:700}
@@ -96,13 +105,11 @@ h1{font-size:18px;font-weight:800;margin:3px 0 1px;letter-spacing:.3px}
 
 <div class="wrap">
   <div class="sec">
-    <div class="sec-h"><h2>本周汇报 · 一键复制</h2><span id="rep-src"></span></div>
-    <div class="card">
-      <div class="ppick" id="ppick"></div>
+    <div class="sec-h"><h2>本周汇报</h2><span id="rep-src"></span></div>
+    <div class="card" style="padding:8px 9px 10px">
       <div id="weekList"></div>
       <div class="rep-acts">
-        <button class="btn" id="repBtn">复制本周小结</button>
-        <button class="btn ghost" id="repAuto">按常记商机汇总</button>
+        <button class="btn" id="repBtn">复制我的本周小结</button>
       </div>
       <div id="repText"></div>
       <div class="rep-src-line" id="repSrc"></div>
@@ -225,26 +232,39 @@ fetch('biji.html',{cache:'no-store'}).then(function(r){return r.text();}).then(f
   if(arr.length)paintNotes(arr);
 }).catch(function(){});
 
-/* 周报（腾讯《工作周小结》为源） */
-var CURP=0;
-function esc2(x){return x;}
+/* 周报（腾讯《工作周小结》为源）：三组折叠，新增/有进展标记 */
+function keyMatch(a,b){
+  var ka=a.replace(/[（(].*?[)）]/g,'').split(/[-·，,、+／/\s]+/).filter(function(x){return x.length>=3;});
+  var kb=b.replace(/[（(].*?[)）]/g,'').split(/[-·，,、+／/\s]+/).filter(function(x){return x.length>=3;});
+  if(!ka.length||!kb.length)return false;
+  return ka.some(function(x){return kb.some(function(y2){return x.indexOf(y2)>=0||y2.indexOf(x)>=0;});});
+}
+function isNew(P,r){
+  if(!P.prev)return false;
+  var cur=r.item.replace(/\s/g,'');
+  return !P.prev.some(function(x){var y=x.replace(/\s/g,'');return cur.indexOf(y)>=0||y.indexOf(cur)>=0||keyMatch(cur,y);});
+}
+function renderWeek(){
+  var h='';
+  WEEK.people.forEach(function(P,k){
+    var news=0;
+    var rows=P.rows.map(function(r){return '<div class="wrow"><div class="wi">'+esc(r.item)+(isNew(P,r)?'<i class="ni">新</i>':'')+'</div><div class="wd">'+esc(r.done)+'</div>'+(r.next?'<div class="wn"><b>下周</b> '+esc(r.next)+'</div>':'')+'</div>';}).join('');
+    P.rows.forEach(function(r){if(isNew(P,r))news++;});
+    h+='<div class="pgrp'+(k===0?' open':'')+'"><div class="pgrp-h" data-g="'+k+'"><span class="av">'+esc(P.name.slice(0,1))+'</span><span class="nm">'+esc(P.name)+'</span><span class="cnt">'+P.rows.length+' 项</span>'+(news?'<span class="newn">新增 '+news+'</span>':'')+'<span class="arw">▶</span></div><div class="pgrp-b"'+(k===0?'':' style="display:none"')+'>'+rows+'</div></div>';
+  });
+  document.getElementById('weekList').innerHTML=h;
+  document.getElementById('rep-src').textContent=WEEK.tab+' 周 · 较 '+WEEK.prevTab;
+  document.getElementById('repSrc').textContent='来源：腾讯文档《工作周小结（国资）》'+WEEK.tab+' 页签 · 快照 '+WEEK.synced+' · 「新」=本周新增，未标即延续上周 · 对我说「同步周报」更新';
+}
 function weekText(){
-  var P=WEEK.people[CURP];
-  var ls=['【工作周小结 · '+WEEK.tab+' · '+P.name+'】'];
-  P.rows.forEach(function(r,k){
+  var me=WEEK.people[0];
+  var ls=['【工作周小结 · '+WEEK.tab+' · '+me.name+'】'];
+  me.rows.forEach(function(r,k){
     var line=(k+1)+'. '+r.item+'：'+r.done;
     if(r.next)line+='（下周：'+r.next+'）';
     ls.push(line);
   });
   return ls.join('\n');
-}
-function renderWeek(){
-  var P=WEEK.people[CURP];
-  var h='<div class="ppick">'+WEEK.people.map(function(x,k){return '<button data-p="'+k+'"'+(k===CURP?' class="on"':'')+'>'+esc(x.name)+'</button>';}).join('')+'</div>';
-  h+=P.rows.map(function(r){return '<div class="wrow"><div class="wi">'+esc(r.item)+'</div><div class="wd">'+esc(r.done)+'</div>'+(r.next?'<div class="wn"><b>下周</b> '+esc(r.next)+'</div>':'')+'</div>';}).join('');
-  document.getElementById('weekList').innerHTML=h;
-  document.getElementById('rep-src').textContent=WEEK.tab+' 周';
-  document.getElementById('repSrc').textContent='来源：腾讯文档《工作周小结（国资）》'+WEEK.tab+' 页签 · 快照 '+WEEK.synced+' · 对我说「同步周报」更新，每天 18:00 自动同步';
 }
 function copyAny(txt,msg){
   var box=document.getElementById('repText');
@@ -278,10 +298,12 @@ function buildReport(){
   return lines.join('\n');
 }
 document.getElementById('repBtn').onclick=function(){copyAny(weekText(),'周小结已复制，去微信粘贴');};
-document.getElementById('repAuto').onclick=function(){copyAny(buildReport(),'商机汇总已复制');};
 document.getElementById('weekList').addEventListener('click',function(e){
-  var b=e.target.closest('[data-p]');if(!b)return;
-  CURP=+b.getAttribute('data-p');renderWeek();
+  var h=e.target.closest('.pgrp-h');if(!h)return;
+  var grp=h.parentElement, body=grp.querySelector('.pgrp-b');
+  var open=body.style.display!=='none';
+  body.style.display=open?'none':'block';
+  grp.classList.toggle('open',!open);
 });
 </script>
 </body>
