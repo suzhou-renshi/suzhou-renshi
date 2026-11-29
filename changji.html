@@ -622,6 +622,69 @@ function kvWeek(){
   return h;
 }
 
+/* 日程（WPS《本周重点》快照，来自 schedule.js）：今天起 7 天 + 之后最近 2 个节点 */
+function kvSched(){
+  if(typeof SCHED==='undefined'||!SCHED||!SCHED.length)return '';
+  var TODAY=(function(){var t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');})();
+  var t2=new Date(); t2.setDate(t2.getDate()+6);
+  var END=t2.getFullYear()+'-'+String(t2.getMonth()+1).padStart(2,'0')+'-'+String(t2.getDate()).padStart(2,'0');
+  var week=SCHED.filter(function(x){return x.d>=TODAY&&x.d<=END;});
+  var beyond=SCHED.filter(function(x){return x.d>END;}).slice(0,2);
+  var show=week.concat(beyond);
+  if(!show.length)return '';
+  var h='<div class="blk"><h3>日程 · 今天与接下来 <em>WPS《本周重点》· 快照 '+TODAY+' · 「同步日程」更新</em></h3><div class="rc" style="padding:10px 12px">';
+  show.forEach(function(dy){
+    var isT=dy.d===TODAY;
+    var diff=Math.round((new Date(dy.d+'T00:00:00')-new Date(TODAY+'T00:00:00'))/86400000);
+    h+='<div class="dayt'+(isT?' tom':'')+'"><span class="w">'+esc('周'+dy.w)+'</span><b>'+dy.d.slice(5).replace('-','/')+(isT?' · 今天':(diff===1?' · 明天':(diff===2?' · 后天':' · 周'+dy.w)))+'</b><span class="tail">'+dy.items.length+' 项</span></div>';
+    dy.items.forEach(function(t){h+='<div class="task'+(isT?' hit':'')+'"><span class="cb"></span><span class="tx">'+esc(t)+'</span></div>';});
+  });
+  h+='</div></div>';
+  return h;
+}
+
+/* 周报（腾讯《工作周小结（国资）》快照，来自 weekly.js）：三组折叠 + 「新」=较上周新增 */
+function kvRepKey(a,b){
+  var ka=a.replace(/[（(].*?[)）]/g,'').split(/[-·，,、+／/\s]+/).filter(function(x){return x.length>=3;});
+  var kb=b.replace(/[（(].*?[)）]/g,'').split(/[-·，,、+／/\s]+/).filter(function(x){return x.length>=3;});
+  if(!ka.length||!kb.length)return false;
+  return ka.some(function(x){return kb.some(function(y){return x.indexOf(y)>=0||y.indexOf(x)>=0;});});
+}
+function kvRepNew(P,r){
+  if(!P.prev)return false;
+  var cur=r.item.replace(/\s/g,'');
+  return !P.prev.some(function(x){var y=x.replace(/\s/g,'');return cur.indexOf(y)>=0||y.indexOf(cur)>=0||kvRepKey(cur,y);});
+}
+function kvReport(){
+  if(typeof WEEK==='undefined'||!WEEK||!WEEK.people)return '<div class="blk"><div class="rc" style="text-align:center;color:var(--text2);font-size:12px;padding:18px 0">周报还没同步 · 对我说「同步周报」</div></div>';
+  var h='<div class="blk"><h3>本周汇报 · '+esc(WEEK.tab)+' 周 <em>较 '+esc(WEEK.prevTab)+' · 「新」=本周新增</em></h3>';
+  WEEK.people.forEach(function(P,k){
+    var news=0;
+    var rows=P.rows.map(function(r){return '<div class="wrow"><div class="wi">'+esc(r.item)+(kvRepNew(P,r)?'<i class="ni">新</i>':'')+'</div><div class="wd">'+esc(r.done)+'</div>'+(r.next?'<div class="wn"><b>下周</b> '+esc(r.next)+'</div>':'')+'</div>';}).join('');
+    P.rows.forEach(function(r){if(kvRepNew(P,r))news++;});
+    h+='<div class="pgrp'+(k===0?' open':'')+'"><div class="pgrp-h" data-g="'+k+'"><span class="av">'+esc(P.name.slice(0,1))+'</span><span class="nm">'+esc(P.name)+'</span><span class="cnt">'+P.rows.length+' 项</span>'+(news?'<span class="newn">新增 '+news+'</span>':'')+'<span class="arw">▶</span></div><div class="pgrp-b"'+(k===0?'':' style="display:none"')+'>'+rows+'</div></div>';
+  });
+  h+='<div class="rep-acts"><button class="btn" data-act="copyrep">复制我的本周小结</button></div><div id="repText"></div>'
+   +'<div class="rep-src-line">来源：腾讯文档《工作周小结（国资）》'+esc(WEEK.tab)+' 页签 · 快照 '+esc(WEEK.synced)+' · 对我说「同步周报」更新</div></div>';
+  return h;
+}
+function kvCopyRep(){
+  if(typeof WEEK==='undefined'||!WEEK||!WEEK.people)return;
+  var me=WEEK.people[0];
+  var ls=['【工作周小结 · '+WEEK.tab+' · '+me.name+'】'];
+  me.rows.forEach(function(r,k){var line=(k+1)+'. '+r.item+'：'+r.done;if(r.next)line+='（下周：'+r.next+'）';ls.push(line);});
+  var txt=ls.join('\n');
+  var box=document.getElementById('repText');if(box){box.textContent=txt;box.style.display='block';}
+  var btn=document.querySelector('[data-act="copyrep"]');
+  function ok(){if(btn){btn.textContent='已复制 ✓ 去微信粘贴';setTimeout(function(){btn.textContent='复制我的本周小结';},1800);}}
+  function fb(){
+    var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');ok();}catch(e){}
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,fb);}else{fb();}
+}
+
 var KV_BIZMODE='list';
 function kvBiz(){
   var total=KV_OPP.reduce(function(s,x){return s+x.a;},0);
