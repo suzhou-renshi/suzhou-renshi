@@ -158,6 +158,12 @@
   .fv-row .d{font-weight:700;color:var(--ink);margin-right:8px;}
   .fmemo{margin-top:8px;font-size:12px;color:#9a8a6e;background:#faf7ef;border-left:3px solid #e8c97a;border-radius:0 8px 8px 0;padding:6px 10px;}
   .fdishes{margin-top:10px;border-top:1px dashed var(--line);padding-top:9px;}
+  .fdishes summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:5px;font-size:12px;color:var(--brand);font-weight:700;}
+  .fdishes summary::-webkit-details-marker{display:none;}
+  .fdishes summary::after{content:"▾";font-size:10px;color:#9aa7b4;transition:transform .2s;}
+  .fdishes[open] summary::after{transform:rotate(180deg);}
+  .fdt-hint{font-size:10.5px;color:#a99a80;font-weight:400;}
+  .fds{margin-top:6px;}
   .fdt{font-size:11.5px;color:var(--sub);font-weight:700;margin-bottom:6px;}
   .dg{margin-top:4px;display:flex;flex-wrap:wrap;align-items:flex-start;}
   .dgt{font-size:11.5px;color:#b36f12;font-weight:700;background:#fdf2e2;border:1px solid #f7e3c3;border-radius:6px;padding:2px 8px;margin:0 8px 6px 0;white-space:nowrap;flex:0 0 auto;}
@@ -670,8 +676,8 @@ function renderFood(){
         <div class="fname">${esc(r.name)}${r.type?`<span class="ftype">${esc(r.type)}</span>`:""}</div>
         ${r.area?`<div class="farea">📍 ${esc(r.area)}</div>`:""}
         <div class="faddr"><span>${esc(r.addr||"")}</span><a class="fnav" href="${nav}" target="_blank">🧭 高德导航</a></div>
-        ${(r.dishGroups&&r.dishGroups.length)?`<div class="fdishes"><div class="fdt">🍽 推荐菜（共 ${r.dishGroups.reduce((a,g)=>a+g.items.length,0)} 道）</div>${r.dishGroups.map(g=>
-          `<div class="dg"><span class="dgt">${esc(g.g)}</span>${g.items.map(x=>`<span class="dish">${esc(x.n)}<b>${esc(x.p||x.note||"")}</b></span>`).join("")}</div>`).join("")}</div>`:""}
+        ${(r.dishGroups&&r.dishGroups.length)?`<details class="fdishes"><summary class="fdt">🍽 推荐菜（共 ${r.dishGroups.reduce((a,g)=>a+g.items.length,0)} 道）<span class="fdt-hint">点击展开</span></summary><div class="fds">${r.dishGroups.map(g=>
+          `<div class="dg"><span class="dgt">${esc(g.g)}</span>${g.items.map(x=>`<span class="dish">${esc(x.n)}<b>${esc(x.p||x.note||"")}</b></span>`).join("")}</div>`).join("")}</div></details>`:""}
         <div class="fvisits">${(r.visits||[]).map(v=>
           `<div class="fv-row"><span class="d">${esc(v.d)}</span>${v.with?esc(v.with):""}${v.note?`（${esc(v.note)}）`:""}</div>`).join("")}
         </div>
@@ -754,9 +760,9 @@ function renderHealth(){
   const box = document.getElementById("healthBody");
   if(!box) return;
   box.innerHTML = HEALTH.map(p=>{
-    const ev = p.events.map(e=>`<div class="hitem"><span class="hd">${e.d.slice(5)}</span><span class="hkind">${esc(e.k)}</span>${esc(e.text)}</div>`).join("");
+    const ev = p.events.slice().sort((a,b)=> b.d.localeCompare(a.d)).map(e=>`<div class="hitem"><span class="hd">${esc(e.d)}</span><span class="hkind">${esc(e.k)}</span>${esc(e.text)}</div>`).join("");
     const vs = (p.visits && p.visits.length)
-      ? p.visits.map(v=>`<div class="hitem"><span class="hd">${v.d.slice(5)}</span><span class="hkind">复诊</span>${esc(v.hos||"")}${v.doc?" · "+esc(v.doc):""}${v.text?"："+esc(v.text):""}${v.med?"<br>用药："+esc(v.med):""}${v.next?"<br>下一步："+esc(v.next):""}</div>`).join("")
+      ? p.visits.slice().sort((a,b)=> b.d.localeCompare(a.d)).map(v=>`<div class="hitem"><span class="hd">${esc(v.d)}</span><span class="hkind">复诊</span>${esc(v.hos||"")}${v.doc?" · "+esc(v.doc):""}${v.text?"："+esc(v.text):""}${v.med?"<br>用药："+esc(v.med):""}${v.next?"<br>下一步："+esc(v.next):""}</div>`).join("")
       : `<div class="hempty">还没有复诊记录。就诊后说一句「复诊：日期-医院科室-结论」，我追加到这里。</div>`;
     const td = p.todos.map(t=>`<div class="hitem">· ${esc(t)}</div>`).join("");
     const rows = p.labs.map(l=>{
