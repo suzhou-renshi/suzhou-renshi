@@ -888,7 +888,7 @@ function kvHr(){
   h+='<div class="blk"><h3>市局办 <em>'+burD.length+' 家 · 点单位展开</em></h3>';
   burD.forEach(function(u){
     var lead=(u.people||[])[0];
-    h+='<div class="pgrp"><div class="pgrp-h"><span class="av">'+esc((u.name||'?').slice(0,1))+'</span><span class="nm" style="font-size:12.5px">'+esc(u.name)+'</span>'
+    h+='<div class="pgrp"><div class="pgrp-h"><span class="nm" style="font-size:12.5px;flex:1;min-width:0">'+esc(u.name)+'</span>'
       +(lead?'<span class="cnt">'+esc(lead.n)+'</span>':'')
       +'<span class="arw">▶</span></div><div class="pgrp-b" style="display:none">'
       +(u.people||[]).map(function(p){return prow(p);}).join('')
@@ -897,13 +897,13 @@ function kvHr(){
   h+='</div>';
   h+='<div class="blk"><h3>区县 <em>'+distD.length+' 区 · '+distP+' 人</em></h3>';
   distD.forEach(function(g){
-    h+='<div class="pgrp"><div class="pgrp-h"><span class="av">'+esc((g.name||'?').slice(0,1))+'</span><span class="nm" style="font-size:12.5px">'+esc(g.name)+'</span><span class="cnt">'+((g.people||[]).length)+' 人</span><span class="arw">▶</span></div><div class="pgrp-b" style="display:none">'+((g.people||[]).map(function(p){return prow(p);}).join(''))+'</div></div>';
+    h+='<div class="pgrp"><div class="pgrp-h"><span class="nm" style="font-size:12.5px;flex:1;min-width:0">'+esc(g.name)+'</span><span class="cnt">'+((g.people||[]).length)+' 人</span><span class="arw">▶</span></div><div class="pgrp-b" style="display:none">'+((g.people||[]).map(function(p){return prow(p);}).join(''))+'</div></div>';
   });
   h+='</div>';
   h+='<div class="blk"><h3>市属国资 <em>'+soesD.length+' 家 · '+soeP+' 人</em></h3>';
   soesD.forEach(function(g){
     var lead=(g.people||[])[0];
-    h+='<div class="pgrp"><div class="pgrp-h"><span class="av">'+esc((g.name||'?').slice(0,1))+'</span><span class="nm" style="font-size:12.5px">'+esc(g.name)+'</span>'+(lead?'<span class="cnt">'+esc(lead.n)+'</span>':'')+'<span class="arw">▶</span></div><div class="pgrp-b" style="display:none">'+((g.people||[]).map(function(p){return prow(p);}).join(''))+'</div></div>';
+    h+='<div class="pgrp"><div class="pgrp-h"><span class="nm" style="font-size:12.5px;flex:1;min-width:0">'+esc(g.name)+'</span>'+(lead?'<span class="cnt">'+esc(lead.n)+'</span>':'')+'<span class="arw">▶</span></div><div class="pgrp-b" style="display:none">'+((g.people||[]).map(function(p){return prow(p);}).join(''))+'</div></div>';
   });
   h+='</div>';
   h+='<div class="rep-src-line" style="border-top:0;padding-top:0">点上任何人看籍贯、履历、级别 · 更新说「更新人事」</div>';
