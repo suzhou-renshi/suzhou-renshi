@@ -30,9 +30,9 @@ h1{font-size:24px;font-weight:800;letter-spacing:2px}
 .search input{flex:1;background:none;border:none;outline:none;color:#fff;font-size:13px;font-family:inherit;min-width:0}
 .search input::placeholder{color:#9db6cd}
 .search .clr{color:#cfe0ef;cursor:pointer;display:none;font-size:15px;flex:0 0 auto}
-.chips{display:flex;gap:7px;overflow-x:auto;padding:8px 0 2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.chips{display:flex;align-items:center;gap:7px;overflow-x:auto;padding:8px 0 2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;font-size:11px;padding:3px 9px;border-radius:11px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);color:#dcebf9;font-weight:400;white-space:nowrap;cursor:pointer;transition:.15s;font-family:inherit}
+.chip{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;height:26px;line-height:1;font-size:11px;padding:0 10px;border-radius:11px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);color:#dcebf9;font-weight:400;white-space:nowrap;cursor:pointer;transition:.15s;font-family:inherit}
 .chip:active{background:rgba(255,255,255,.28)}
 .chip.biz{background:#fff;color:#12304b;border-color:#fff;font-weight:700}
 .projline{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:11px;color:var(--text2);margin:2px 2px 1px;padding:0}
@@ -154,9 +154,9 @@ h1{font-size:24px;font-weight:800;letter-spacing:2px}
 }
 
 /* ===== 页内多视图（周行动 / 商机大盘 / 速查卡 / 关系图） ===== */
-.tabbar{display:flex;gap:7px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+.tabbar{display:flex;align-items:center;gap:7px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
 .tabbar::-webkit-scrollbar{display:none}
-.tabbar button{flex:0 0 auto;font-size:12px;padding:6px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.12);color:#dcebf9;font-family:inherit}
+.tabbar button{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;height:26px;line-height:1;font-size:12px;padding:0 12px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.12);color:#dcebf9;font-family:inherit}
 .tabbar button.on{background:#fff;color:#12304b;font-weight:600;border-color:#fff}
 body.tab .toolbar .search,body.tab .toolbar .chips,body.tab .projline,body.tab #bizboard,body.tab #list{display:none}
 #panel{display:none;padding:0 0 10px}
@@ -306,11 +306,11 @@ body.tab #panel{display:block}
 .toolbar .chips{padding:3px 0 0}
 .toolbar .chip{background:var(--card);border:1px solid var(--border);color:#5c6672;font-weight:400}
 .toolbar .chip:active{background:#e8eff6}
-.toolbar .chip.biz{background:var(--primary);color:#fff;border-color:var(--primary);font-weight:600;padding:6px 12px;margin-bottom:0;border-radius:14px;border-left-width:1px}
+.toolbar .chip.biz{background:var(--primary);color:#fff;border-color:var(--primary);font-weight:600;height:26px;padding:0 12px;margin-bottom:0;border-radius:14px;border-left-width:1px}
 .toolbar .phr{margin:0 0 0}
 .catnav{display:flex;gap:5px;overflow-x:auto;padding:1px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .catnav::-webkit-scrollbar{display:none}
-.cn{flex:0 0 auto;font-size:11px;padding:4px 10px;border-radius:11px;background:var(--card);border:1px solid var(--border);color:#5c6672;font-family:inherit;cursor:pointer;white-space:nowrap}
+.cn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;height:26px;line-height:1;font-size:11px;padding:0 10px;border-radius:11px;background:var(--card);border:1px solid var(--border);color:#5c6672;font-family:inherit;cursor:pointer;white-space:nowrap}
 .cn:active{background:#e8eff6}
 .cn b{color:var(--primary);font-weight:600;margin-left:3px}
 .dayt{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--text2);margin:4px 0 2px;font-weight:700}
@@ -373,9 +373,9 @@ body.tab #panel{display:block}
 <div id="bizboard"></div>
 <div id="list"></div>
 <div class="foot">常记速查手册 · 数据来源：常记速查 + 政要国资人事看板 + 国资ICT看板<br>内部资料 · 请勿外传</div>
-<script src="data.js?v=20261130-6"></script>
-<script src="notes.js?v=20261130-6"></script>
-<script src="weekly.js?v=20261130-6"></script>
+<script src="data.js?v=20261130-7"></script>
+<script src="notes.js?v=20261130-7"></script>
+<script src="weekly.js?v=20261130-7"></script>
 <script src="schedule.js?v=20261130-7"></script>
 <script>
 
