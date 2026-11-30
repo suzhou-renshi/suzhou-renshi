@@ -98,7 +98,7 @@
   .remind .rt{display:inline;font-size:12px;color:#6b4e12;line-height:1.5;}
 
   /* top section nav + minimal archive */
-  .secnav{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:6px 0 2px;}
+  .secnav{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:6px 0 2px;}
   .secnav::-webkit-scrollbar{height:4px;} .secnav::-webkit-scrollbar-thumb{background:#cdd5e3;border-radius:3px;}
   .secnav a{font-size:11.5px;text-align:center;padding:5px 0;border-radius:9px;background:var(--card);border:1px solid var(--line);color:#4c5665;text-decoration:none;white-space:nowrap;overflow:hidden}
   .secnav a:hover,.secnav a:active{background:#edf2f6;border-color:#b9c6d4;}
@@ -236,6 +236,22 @@
   section.health h2{margin:0 0 4px;font-size:15px;font-weight:800;}
   section.health .s-sub{color:var(--sub);font-size:11px;margin:0 0 6px;}
   .hmain{background:none;border:none;box-shadow:none;padding:0;margin:0;}
+  /* ===== 本周要办 ===== */
+  section.todo{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 13px;box-shadow:var(--shadow);}
+  section.todo h2{margin:0 0 3px;font-size:14px;font-weight:800;display:flex;align-items:center;gap:6px;}
+  .todo-sub{color:var(--sub);font-size:10.5px;margin:0 0 6px;}
+  .trow{display:flex;align-items:flex-start;gap:7px;padding:4px 0 3px;border-bottom:1px dashed var(--line);font-size:12px;line-height:1.45;color:#3d4757;}
+  .trow:last-child{border-bottom:none;}
+  .tst{flex:0 0 auto;font-size:10px;font-weight:700;padding:1px 6px;border-radius:5px;margin-top:1px;}
+  .tst.over{background:#fdecec;color:#c0392b;border:1px solid #f8d3d3;}
+  .tst.week{background:#fdf2e2;color:#b36f12;border:1px solid #f7e3c3;}
+  .tst.later{background:#eef3f8;color:#4a6b8a;border:1px solid #dce7f1;}
+  .tst.done{background:#e6f3ea;color:#22854e;border:1px solid #cbe8d5;}
+  .tbody2{flex:1;min-width:0;}
+  .tbody2 b{font-weight:700;}
+  .tnote{display:block;font-size:10.5px;color:#9a8a6e;margin-top:1px;}
+  .tdue{flex:0 0 auto;font-size:10.5px;color:#8b95a3;white-space:nowrap;margin-top:1px;}
+  .trow.is-done .tbody2 b{text-decoration:line-through;color:#9aa3b2;}
 </style>
 </head>
 <body>
@@ -290,9 +306,15 @@
     </details>
     <input class="search" id="search" type="text" placeholder="搜索记录内容或标签…">
     <div class="secnav" id="secnav">
-      <a href="#days">日记</a><a href="#summary">总结</a><a href="#sleep">作息</a><a href="#minimal">极简</a><a href="#food">餐厅</a><a href="#health">健康</a>
+      <a href="#todo">要办</a><a href="#days">日记</a><a href="#summary">总结</a><a href="#sleep">作息</a><a href="#minimal">极简</a><a href="#food">餐厅</a><a href="#health">健康</a>
     </div>
   </div>
+
+  <section class="todo" id="todo">
+    <h2>本周要办</h2>
+    <p class="todo-sub">逾期、即将到期的排前面；办完说一句，我就划掉。</p>
+    <div id="todoList"></div>
+  </section>
 
   <main id="days"></main>
 
@@ -696,9 +718,7 @@ renderFood();
 /* ===== 给自己的实在话（TeleAgent 不定期提炼，按日期倒序） ===== */
 const REMINDS = [
   { d:"2026-11-18", text:"1点多睡、6点半起，是长期睡眠不足，硬扛只会越来越累、白天效率也低。先从不熬到 1 点开始，给自己定一个固定的「收工」时间——先把觉睡好，才有力气去处理单位上的事。（TeleAgent 总结）" },
-  { d:"2026-11-21", text:"早点睡、没喝酒，换来了自然醒、精神好——这是你自己做到的，别觉得理所当然。戒酒和早睡其实是同一件事：身体第一位。记得持续，别破例。（TeleAgent 总结）" },
-  { d:"2026-11-29", text:"【待办·跟进】老爸看神经内科：眩晕（本月复发，右转头即晕）＋右耳耳鸣影响睡眠。血压血糖血脂、脑CT、颈椎彩超均无大碍，去神经内科查具体原因，盯进展。" },
-  { d:"2026-12-01", text:"【安排】晚与南京PBX同学碰头：江南院子（尹山湖壹号店），8位，二楼湖景包厢。" }
+  { d:"2026-11-21", text:"早点睡、没喝酒，换来了自然醒、精神好——这是你自己做到的，别觉得理所当然。戒酒和早睡其实是同一件事：身体第一位。记得持续，别破例。（TeleAgent 总结）" }
 ];
 function renderReminds(){
   const box = document.getElementById("remindList");
@@ -706,6 +726,26 @@ function renderReminds(){
     `<div class="rrow"><span class="rd">${esc(r.d.slice(5))}</span><span class="rt">${esc(r.text)}</span></div>`).join("");
 }
 renderReminds();
+
+/* ===== 本周要办（对话维护） ===== */
+const TODOS = [
+  { t:"老爸看神经内科", note:"眩晕＋耳鸣；带上颅脑CT报告，可问耳石症位置试验", due:"尽快", st:"over" },
+  { t:"本人：消化内科复查肝功能", note:"出院前 ALT 85，重点看是否回到40以内", due:"已过（出院1周后）", st:"over" },
+  { t:"本人：呼吸科复查胸部CT", note:"出院1个月后；顺带看左下肺结节", due:"已过（出院1月）", st:"over" },
+  { t:"南京PBX同学碰头", note:"江南院子（尹山湖壹号）·8位·二楼湖景包厢", due:"12-01 晚", st:"week" },
+  { t:"老爸：血脂复查（甘油三酯 1.97）", note:"甘油三酯参考≤1.7，约3个月后复查", due:"约 2027-02", st:"later" },
+  { t:"左下肺结节年度复查（本人）", note:"Lung-RADS 2，每年一次低剂量CT", due:"2027-10", st:"later" }
+];
+const TST_LABEL = { over:"逾期", week:"本周", later:"后续", done:"已办" };
+function renderTodos(){
+  const box = document.getElementById("todoList");
+  if(!box) return;
+  const order = { over:0, week:1, later:2, done:3 };
+  const sorted = TODOS.map((x,i)=>({x,i})).sort((a,b)=> (order[a.x.st]-order[b.x.st]) || (a.i-b.i)).map(o=>o.x);
+  box.innerHTML = sorted.map(t=>
+    `<div class="trow${t.st==="done"?' is-done':''}"><span class="tst ${esc(t.st)}">${esc(TST_LABEL[t.st]||"")}</span><span class="tbody2"><b>${esc(t.t)}</b>${t.note?`<span class="tnote">${esc(t.note)}</span>`:""}</span><span class="tdue">${esc(t.due||"")}</span></div>`).join("");
+}
+renderTodos();
 
 /* ===== 极简主义 · 心得档案（对话维护） ===== */
 const MINIMAL = [
