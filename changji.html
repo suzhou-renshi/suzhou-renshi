@@ -249,6 +249,17 @@ body.tab #panel{display:block}
 .pgrp-b{padding:0 10px 7px}
 /* 笔记正文排版 */
 .note-g>.pgrp-b{padding:2px 6px 9px}
+.ntbar{margin:0 0 6px}
+.ntsearch{display:flex;align-items:center;gap:6px;height:32px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:0 10px}
+.ntsearch input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-family:inherit;font-size:12px;color:var(--text)}
+.ntchips{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:6px 0 2px;scrollbar-width:none}
+.ntchips::-webkit-scrollbar{display:none}
+.ntchips .cn.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.ntsum{font-size:10.5px;color:var(--text2);margin:3px 2px 2px}
+.nt-cat-h{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--primary);margin:2px 2px 4px}
+.nt-cat-h b{font-size:10px;color:var(--text2);font-weight:500}
+.ntag{flex:0 0 auto;font-size:9.5px;font-weight:700;padding:1px 7px;border-radius:6px;line-height:1.6}
+.note-g .pgrp-h .nm{font-size:12.5px}
 .nb{font-size:13px;line-height:1.85;color:var(--text)}
 .nb .nb-h{font-size:13px;font-weight:400;color:var(--text);margin:7px 0 3px;padding-left:7px;border-left:3px solid var(--accent);line-height:1.8}
 .nb .nb-h .nhn{color:var(--primary);font-weight:800;margin-right:1px}
@@ -1123,24 +1134,66 @@ function nbRender(txt){
   }
   return h;
 }
+var NF_CAT='',NF_Q='';
+var NT_PAL=['#0e5a8a','#0f766e','#b45309','#6d28d9','#be123c','#0369a1','#15803d'];
+function notesCatList(){
+  var m={};NOTES.forEach(function(n){var c=n.cat||'未分类';m[c]=(m[c]||0)+1;});
+  return Object.keys(m).map(function(c){return {c:c,n:m[c]};}).sort(function(a,b){return b.n-a.n||a.c.localeCompare(b.c,'zh');});
+}
+function notesColorMap(){
+  var map={};notesCatList().forEach(function(o,i){map[o.c]=NT_PAL[i%NT_PAL.length];});return map;
+}
+function notesSorted(){
+  var q=(NF_Q||'').trim().toLowerCase();
+  var arr=NOTES.filter(function(n){
+    if(NF_CAT&&(n.cat||'未分类')!==NF_CAT)return false;
+    if(!q)return true;
+    return ((n.title||'')+' '+(n.cat||'')+' '+(n.body||'')).toLowerCase().indexOf(q)>=0;
+  });
+  return arr.slice().sort(function(a,b){
+    var ha=a.hl?1:0,hb=b.hl?1:0;if(ha!==hb)return hb-ha;
+    var da=String(a.d||''),db=String(b.d||'');return db<da?-1:(db>da?1:0);
+  });
+}
+function noteCard(n,color){
+  var slug=n.id||'';var body=nbRender(n.body);
+  return '<div class="pgrp note-g'+(n.hl?' open':'')+'" id="note-'+esc(slug)+'">'
+   +'<div class="pgrp-h"><span class="ntag" style="background:'+color+'1a;color:'+color+'">'+esc(n.cat||'未分类')+'</span>'
+   +'<span class="nm">'+esc(n.title)+'</span><span class="cnt">'+esc(n.d||'')+'</span><span class="arw">▶</span></div>'
+   +'<div class="pgrp-b"'+(n.hl?'':' style="display:none"')+'><div class="nb">'+body+'</div></div></div>';
+}
+function notesList(){
+  var arr=notesSorted(),cmap=notesColorMap();
+  if(!arr.length)return '<div class="blk"><div class="rc" style="text-align:center;color:var(--text2);padding:16px 0;font-size:12px">没有匹配的笔记</div></div>';
+  if(NF_CAT){
+    return '<div class="blk">'+arr.map(function(n){return noteCard(n,cmap[n.cat||'未分类']||'#0e5a8a');}).join('')+'</div>';
+  }
+  var groups={},order=[];
+  arr.forEach(function(n){var c=n.cat||'未分类';if(!groups[c]){groups[c]=[];order.push(c);}groups[c].push(n);});
+  var h='';
+  order.forEach(function(c){
+    h+='<div class="blk"><div class="nt-cat-h"><i style="width:3px;height:11px;border-radius:2px;background:'+(cmap[c]||'#0e5a8a')+';display:inline-block"></i>'+esc(c)
+      +' <b>'+groups[c].length+' 篇</b></div>'+groups[c].map(function(n){return noteCard(n,cmap[c]||'#0e5a8a');}).join('')+'</div>';
+  });
+  return h;
+}
+function notesRefresh(){
+  var w=document.getElementById('noteswrap');if(w)w.innerHTML=notesList();
+  Array.prototype.forEach.call(document.querySelectorAll('[data-nf]'),function(el){
+    el.classList.toggle('on',(el.getAttribute('data-nf')||'')===NF_CAT);
+  });
+}
+function notesCat(c){NF_CAT=c||'';notesRefresh();}
+function notesSearch(v){NF_Q=v||'';notesRefresh();}
 function kvNotes(){
   if(typeof NOTES==='undefined'||!NOTES||!NOTES.length)return '<div class="blk"><div class="rc" style="text-align:center;color:var(--text2);padding:18px 0;font-size:12px">还没有笔记 · 对我说「笔记-分类-标题-内容」</div></div>';
-  var cats=[],byCat={};
-  NOTES.forEach(function(n){var c=n.cat||'未分类';if(!byCat[c]){byCat[c]=[];cats.push(c);}byCat[c].push(n);});
-  var h='<div class="catnav">'+cats.map(function(c,k){
-    return '<a class="cn" data-cn="'+k+'">'+esc(c)+'<b>'+byCat[c].length+'</b></a>';
-  }).join('')+'</div>';
-  cats.forEach(function(c,k){
-    h+='<div class="blk" id="notecat-'+k+'"><h3>'+esc(c)+' <em>'+byCat[c].length+' 篇</em></h3>';
-    byCat[c].forEach(function(n){
-      var slug=n.id||'';
-      var body=nbRender(n.body);
-      h+='<div class="pgrp note-g'+(n.hl?' open':'')+'" id="note-'+esc(slug)+'"><div class="pgrp-h"><span class="av">'+esc((n.title||'').slice(0,1))+'</span><span class="nm">'+esc(n.title)+'</span><span class="cnt">'+esc(n.d||'')+'</span><span class="arw">▶</span></div>'
-       +'<div class="pgrp-b"'+(n.hl?'':' style="display:none"')+'><div class="nb">'+body+'</div></div></div>';
-    });
-    h+='</div>';
-  });
-  h+='<div class="rep-src-line" style="border-top:0;padding-top:0">新增对我说「笔记-分类-标题-内容」</div>';
+  var cats=notesCatList();
+  var h='<div class="ntbar"><div class="ntsearch"><span style="color:#9aa9b8">🔍</span><input id="ntq" value="'+esc(NF_Q)+'" placeholder="搜标题 / 正文 / 分类" oninput="notesSearch(this.value)"></div>'
+   +'<div class="ntchips"><a class="cn'+(NF_CAT?'':' on')+'" data-nf="">全部<b>'+NOTES.length+'</b></a>'
+   +cats.map(function(o){return '<a class="cn'+(NF_CAT===o.c?' on':'')+'" data-nf="'+esc(o.c)+'">'+esc(o.c)+'<b>'+o.n+'</b></a>';}).join('')
+   +'</div><div class="ntsum">共 '+NOTES.length+' 篇 · '+cats.length+' 个分类 · 点标题展开</div></div>'
+   +'<div id="noteswrap">'+notesList()+'</div>'
+   +'<div class="rep-src-line" style="border-top:0;padding-top:0">新增对我说「笔记-分类-标题-内容」</div>';
   return h;
 }
 function openNote(slug){
@@ -1166,6 +1219,8 @@ document.getElementById('tabbar').addEventListener('click',function(e){
   if(!location.hash)kvSet('quick');
 });
 document.getElementById('panel').addEventListener('click',function(e){
+  var nf=e.target.closest('[data-nf]');
+  if(nf){notesCat(nf.getAttribute('data-nf'));return;}
   var cn=e.target.closest('[data-cn]');
   if(cn){var cel=document.getElementById('notecat-'+cn.getAttribute('data-cn'));
     if(cel){var top=cel.getBoundingClientRect().top+window.scrollY-(document.querySelector('.toolbar').offsetHeight+8);window.scrollTo({top:top,behavior:'smooth'});}return;}
