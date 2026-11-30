@@ -448,6 +448,7 @@ function fullPerson(p,isHr){
     if(p.track&&p.track!=='—')h+='<div class="hr-track"><span class="k">轨迹</span> '+esc(p.track)+'</div>';
     var hx=[];
     if(p.tel)hx.push('<a class="px" href="tel:'+esc(p.tel)+'" style="text-decoration:none"><b>📞</b> '+esc(p.tel)+'</a>');
+    if(p.pn)hx.push('<span class="px"><b>📋</b> '+esc(p.pn)+'</span>');
     if(p.mn)hx.push('<span class="px mnx"><b>💡</b> '+esc(p.mn)+'</span>');
     if(hx.length)h+='<div class="extras">'+hx.join('')+'</div>';
   }else{
