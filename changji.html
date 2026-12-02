@@ -496,7 +496,7 @@ function fullPerson(p,isHr){
   }
   return h+'</div>';
 }
-function kvTxt(t){return String(t||'').replace(/^\s*\d{4}[.\-\/]\d{1,2}[.\-\/]\d{1,2}\s*[·\-—:：]?\s*/,'');}
+function kvTxt(t){return String(t||'').replace(/^\s*\d{4}[.\-\/]\d{1,2}[.\-\/]\d{1,2}\s*[·\-—:：]?\s*/,'').replace(/^\s*备忘[　\s·\-—:：]*/,'');}
 function kvDk(d){return String(d||'').replace(/[.\/]/g,'-');}
 function projItem(p,id){
   var stc=p.st==='signed'?['已签约','a-signed']:(p.st==='void'?['作废','a-void']:['商机','a-opp']);
@@ -601,7 +601,7 @@ function renderBiz(list){
       TL.sort(function(a,b){return bdk(b.d).localeCompare(bdk(a.d));});
       var _seen={},TL2=[];TL.forEach(function(x){var k=x.d+'|'+x.t;if(_seen[k])return;_seen[k]=1;TL2.push(x);});
       var NEWEST=TL2[0]||null;
-      var M0=memos.slice().sort(function(a,b){return bdk(b.d).localeCompare(bdk(a.d));})[0];
+      var M0=TL2[0]||null;
       var uid=(u._i!=null?u._i:-1), upi=p._pi;
       h+='<div class="biz"><div class="biz-row">'
         +'<span class="biz-name">'+(p.key?'★':'')+esc(p.t)+'</span>'
@@ -611,7 +611,7 @@ function renderBiz(list){
         +'<span class="biz-go" data-goto="'+uid+'-'+upi+'">定位</span>'
         +'</div>';
       if(M0){
-        h+='<div class="biz-latest memo" title="备忘">📝 备忘　'+esc(M0.d)+' '+esc(kvTxt(M0.t))+noteLink(M0)+'</div>';
+        h+='<div class="biz-latest memo" title="备忘">📝 备忘　'+esc(kvDk(M0.d))+' '+esc(kvTxt(M0.t))+noteLink(M0)+'</div>';
       }else if(p.note){
         h+='<div class="biz-latest" title="'+esc(p.note)+'">'+esc(p.note)+'</div>';
       }
