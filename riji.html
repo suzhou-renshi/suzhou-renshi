@@ -155,6 +155,18 @@
   .fstat span{font-size:11px;color:var(--sub);}
   .fcard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-bottom:4px;position:relative;overflow:hidden;}
   .fcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(#f0a020,#d97706);}
+  .fbar{margin:0 0 6px;}
+  .fsearch{width:100%;padding:5px 10px;border:1px solid var(--line);border-radius:9px;background:#fbfaf6;
+    font-size:12px;color:var(--ink);outline:none;font-family:inherit;}
+  .fsearch:focus{border-color:var(--brand2);background:#fff;}
+  .fchips{display:flex;gap:4px;overflow-x:auto;padding:5px 0 1px;scrollbar-width:none;}
+  .fchips::-webkit-scrollbar{display:none;}
+  .fchip{flex:0 0 auto;font-size:11px;padding:2px 9px;border-radius:12px;background:#fbfaf6;border:1px solid var(--line);
+    color:#5b6470;cursor:pointer;white-space:nowrap;}
+  .fchip.on{background:#e9f0f7;border-color:#b9cfe4;color:#39628f;font-weight:700;}
+  .fnone{font-size:12px;color:#9a8a6e;padding:8px 2px;}
+  .fcard .fbadge{font-size:10px;font-weight:700;color:#b36f12;background:#fdf2e2;border:1px solid #f7e3c3;
+    border-radius:5px;padding:1px 6px;margin-left:auto;white-space:nowrap;}
   .fcard .fname{font-size:13px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
   .ftype{font-size:11px;padding:2px 9px;border-radius:20px;background:#fdf2e2;color:#b36f12;border:1px solid #f7e3c3;font-weight:600;}
   .farea{font-size:11.5px;color:var(--sub);margin-top:1px;}
@@ -356,9 +368,14 @@
 
   <section class="food" id="food">
     <h2>餐厅小档案</h2>
-    <p class="s-sub">日记里提到过的饭店都在这里汇总：类型、地址、高德导航、每次和谁去。想新增就说「记录饭店 …」。</p>
+    <p class="s-sub">日记里提到过的饭店都在这里：按最近去过排序，可按区域筛、也可直接搜店名菜系。想新增就说「记录饭店 …」。</p>
     <div class="food-stats" id="foodStats"></div>
+    <div class="fbar">
+      <input class="fsearch" id="foodSearch" type="text" placeholder="搜店名、菜系、区域或菜名…">
+      <div class="fchips" id="foodChips"></div>
+    </div>
     <div id="foodList"></div>
+    <div class="fnone" id="foodNone" style="display:none">没有匹配的餐厅，换个词试试。</div>
   </section>
 
   <section class="health" id="health">
@@ -701,29 +718,82 @@ const RESTAURANTS = [
     ],
     memo:"庭院餐厅·台州菜，在尹山湖壹号酒店内；旗下另有菲渔花园火锅，可接待宴会。店长姓董。" }
 ];
+function lastVisit(r){
+  const vs = r.visits || [];
+  if(!vs.length) return "";
+  return vs.map(v=>v.d||"").sort().slice(-1)[0];
+}
+function regionOf(r){
+  const a = (r.area||"").replace(/^苏州[·.]/,"");
+  const seg = a.split(/[ ·]/).filter(Boolean);
+  let g = seg[0] || "其他";
+  if(g === "金鸡湖") g = "园区";
+  return g;
+}
+let FOOD_KW = "", FOOD_REGION = "全部";
+function renderFoodChips(){
+  const regs = [];
+  RESTAURANTS.forEach(r=>{ const g = regionOf(r); if(regs.indexOf(g)<0) regs.push(g); });
+  const box = document.getElementById("foodChips");
+  if(!box) return;
+  box.innerHTML = ["全部"].concat(regs).map(g=>
+    `<span class="fchip${g===FOOD_REGION?" on":""}" data-region="${esc(g)}">${esc(g)}</span>`).join("");
+}
 function renderFood(){
   const box = document.getElementById("foodList");
-  if(!RESTAURANTS.length){ box.innerHTML = `<div class="sleep-list none">还没有餐厅记录。</div>`; }
-  else {
-    box.innerHTML = RESTAURANTS.map(r=>{
-      const nav = "https://uri.amap.com/search?keyword=" + encodeURIComponent(r.name);
-      return `<div class="fcard">
-        <div class="fname">${esc(r.name)}${r.type?`<span class="ftype">${esc(r.type)}</span>`:""}</div>
-        ${r.area?`<div class="farea">📍 ${esc(r.area)}</div>`:""}
-        <div class="faddr"><span>${esc(r.addr||"")}</span><a class="fnav" href="${nav}" target="_blank">🧭 高德导航</a></div>
-        ${(r.dishGroups&&r.dishGroups.length)?`<details class="fdishes"><summary class="fdt">🍽 推荐菜（共 ${r.dishGroups.reduce((a,g)=>a+g.items.length,0)} 道）<span class="fdt-hint">点击展开</span></summary><div class="fds">${r.dishGroups.map(g=>
-          `<div class="dg"><span class="dgt">${esc(g.g)}</span>${g.items.map(x=>`<span class="dish">${esc(x.n)}<b>${esc(x.p||x.note||"")}</b></span>`).join("")}</div>`).join("")}</div></details>`:""}
-        <div class="fvisits">${(r.visits||[]).map(v=>
-          `<div class="fv-row"><span class="d">${esc(v.d)}</span>${v.with?esc(v.with):""}${v.note?`（${esc(v.note)}）`:""}</div>`).join("")}
-        </div>
-        ${r.memo?`<div class="fmemo">${esc(r.memo)}</div>`:""}
-      </div>`;
-    }).join("");
-  }
+  if(!box) return;
+  renderFoodChips();
+  const kw = FOOD_KW.trim().toLowerCase();
+  let list = RESTAURANTS.filter(r=>{
+    if(FOOD_REGION !== "全部" && regionOf(r) !== FOOD_REGION) return false;
+    if(!kw) return true;
+    const dishes = (r.dishGroups||[]).map(g=>g.g + " " + (g.items||[]).map(x=>x.n+(x.p||"")+(x.note||"")).join(" ")).join(" ");
+    const hay = [r.name, r.type, r.area, r.addr, r.memo, dishes, (r.visits||[]).map(v=>v.with+(v.note||"")).join(" ")].join(" ").toLowerCase();
+    return hay.indexOf(kw) >= 0;
+  });
+  // 按最近去过排序（没去过的排后面，同日期按名称）
+  list.sort((a,b)=>{
+    const la = lastVisit(a), lb = lastVisit(b);
+    if(la && lb) return lb.localeCompare(la) || a.name.localeCompare(b.name);
+    if(la) return -1;
+    if(lb) return 1;
+    return a.name.localeCompare(b.name);
+  });
+  const none = document.getElementById("foodNone");
+  if(none) none.style.display = list.length ? "none" : "block";
+  box.innerHTML = list.map(r=>{
+    const nav = "https://uri.amap.com/search?keyword=" + encodeURIComponent(r.name);
+    const lv = lastVisit(r);
+    return `<div class="fcard">
+      <div class="fname">${esc(r.name)}${r.type?`<span class="ftype">${esc(r.type)}</span>`:""}${lv?`<span class="fbadge">${esc(lv.slice(5))}</span>`:""}</div>
+      ${r.area?`<div class="farea">📍 ${esc(r.area)}</div>`:""}
+      <div class="faddr"><span>${esc(r.addr||"")}</span><a class="fnav" href="${nav}" target="_blank">🧭 高德导航</a></div>
+      ${(r.dishGroups&&r.dishGroups.length)?`<details class="fdishes"><summary class="fdt">🍽 推荐菜（共 ${r.dishGroups.reduce((a,g)=>a+g.items.length,0)} 道）<span class="fdt-hint">点击展开</span></summary><div class="fds">${r.dishGroups.map(g=>
+        `<div class="dg"><span class="dgt">${esc(g.g)}</span>${g.items.map(x=>`<span class="dish">${esc(x.n)}<b>${esc(x.p||x.note||"")}</b></span>`).join("")}</div>`).join("")}</div></details>`:""}
+      <div class="fvisits">${(r.visits||[]).slice().sort((a,b)=> (b.d||"").localeCompare(a.d||"")).map(v=>
+        `<div class="fv-row"><span class="d">${esc(v.d)}</span>${v.with?esc(v.with):""}${v.note?`（${esc(v.note)}）`:""}</div>`).join("")}
+      </div>
+      ${r.memo?`<div class="fmemo">${esc(r.memo)}</div>`:""}
+    </div>`;
+  }).join("");
   const visits = RESTAURANTS.reduce((a,r)=> a+(r.visits?r.visits.length:0), 0);
   document.getElementById("foodStats").innerHTML =
     `<div class="fstat"><b>${RESTAURANTS.length}</b><span>已记餐厅</span></div>`+
-    `<div class="fstat"><b>${visits}</b><span>聚餐次数</span></div>`;
+    `<div class="fstat"><b>${visits}</b><span>聚餐次数</span></div>`+
+    `<div class="fstat"><b>${list.length}</b><span>当前显示</span></div>`;
+}
+const foodSearchEl = document.getElementById("foodSearch");
+if(foodSearchEl){
+  foodSearchEl.addEventListener("input", e=>{ FOOD_KW = e.target.value; renderFood(); });
+}
+const foodChipsEl = document.getElementById("foodChips");
+if(foodChipsEl){
+  foodChipsEl.addEventListener("click", e=>{
+    const c = e.target.closest(".fchip");
+    if(!c) return;
+    FOOD_REGION = c.getAttribute("data-region");
+    renderFood();
+  });
 }
 renderFood();
 
