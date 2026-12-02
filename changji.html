@@ -616,7 +616,7 @@ function renderBiz(list){
         h+='<div class="biz-latest" title="'+esc(p.note)+'">'+esc(p.note)+'</div>';
       }
       if(M0){
-        h+='<div class="biz-latest memo" title="备忘">📝 备忘　'+esc(M0.d)+' '+esc(M0.t)+noteLink(M0)+'</div>';
+        h+='<div class="biz-latest memo" title="备忘">📝 备忘　'+esc(M0.d)+' '+esc(kvTxt(M0.t))+noteLink(M0)+'</div>';
       }
       if(logs.length||memos.length){
         h+='<div class="biz-logs">';
