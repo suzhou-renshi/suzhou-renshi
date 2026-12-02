@@ -412,10 +412,12 @@ function tagsHtml(t){return (t||[]).map(function(x){
   return '<span class="tag '+c+'">'+esc(x)+'</span>';}).join('');}
 function postRank(p){
   var t=String(p.rl||p.post||'');
-  if(/董事长|党委书记|总经理|总裁|社长|台长|院长|主任委员/.test(t))return 1;
-  if(/副书记|副总经理|副总裁|副社长|副台长|副主任|副总|总工程师|总工|总编辑|总监|总助|助理/.test(t))return 2;
-  if(/办公室主任|主任|部长|经理|负责人|主管|科长/.test(t))return 3;
-  return 4;
+  if(/副董事长|副书记|副总经理|副总裁|副社长|副台长|副院长|副局长|副校长|副会长|副总|总编辑|总工程师|总监|总经理助理|总助/.test(t))return 2;
+  if(/副主任|副部长|副经理|副科长|副处长/.test(t))return 4;
+  if(/支局长/.test(t))return 3;
+  if(/董事长|党委书记|总经理|总裁|社长|台长|院长|局长|校长|会长|主任委员|一把手|老大|老总|领导/.test(t))return 1;
+  if(/办公室主任|主任|部长|经理|负责人|主管|科长|处长|秘书长/.test(t))return 3;
+  return 5;
 }
 function deptPeopleHtml(dept,people,daddr,withCnt,noTitle,subs){
   var _i=0;people=people.map(function(p){return {p:p,i:_i++};}).sort(function(a,b){return (postRank(a.p)-postRank(b.p))||(a.i-b.i);}).map(function(x){return x.p;});
