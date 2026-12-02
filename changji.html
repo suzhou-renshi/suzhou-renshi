@@ -420,10 +420,11 @@ function tagsHtml(t){return (t||[]).map(function(x){
 function postRank(p){
   var t=String(p.rl||p.post||'');
   if(/副董事长|副书记|副总经理|副总裁|副社长|副台长|副院长|副局长|副校长|副会长|副总|总编辑|总工程师|总监|总经理助理|总助/.test(t))return 2;
-  if(/副主任|副部长|副经理|副科长|副处长/.test(t))return 4;
+  if(/副主任|副部长|副经理|副科长|副处长/.test(t))return 3.4;
   if(/支局长/.test(t))return 3;
   if(/董事长|党委书记|总经理|总裁|社长|台长|院长|局长|校长|会长|主任委员|一把手|老大|老总|领导/.test(t))return 1;
-  if(/办公室主任|主任|部长|经理|负责人|主管|科长|处长|秘书长/.test(t))return 3;
+  if(/办公室主任|主任|部长|经理|负责人|处长|秘书长/.test(t))return 3;
+  if(/科长|主管/.test(t))return 3.6;
   return 5;
 }
 function deptPeopleHtml(dept,people,daddr,withCnt,noTitle,subs){
