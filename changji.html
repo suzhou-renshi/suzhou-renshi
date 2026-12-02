@@ -593,6 +593,14 @@ function renderBiz(list){
       }
       var logs=p.logs||[];
       var memos=p.memo||[];
+      function bdk(x){return String(x||'').replace(/[.\/]/g,'-');}
+      var TL=[];
+      logs.forEach(function(g){if(g&&g.d)TL.push({d:g.d,t:g.t||'',memo:false});});
+      memos.forEach(function(g){if(g&&g.d)TL.push({d:g.d,t:g.t||'',note:g.note,memo:true});});
+      TL.sort(function(a,b){return bdk(b.d).localeCompare(bdk(a.d));});
+      var _seen={},TL2=[];TL.forEach(function(x){var k=x.d+'|'+x.t;if(_seen[k])return;_seen[k]=1;TL2.push(x);});
+      var NEWEST=TL2[0]||null;
+      var M0=memos.slice().sort(function(a,b){return bdk(b.d).localeCompare(bdk(a.d));})[0];
       var uid=(u._i!=null?u._i:-1), upi=p._pi;
       h+='<div class="biz"><div class="biz-row">'
         +'<span class="biz-name">'+(p.key?'★':'')+esc(p.t)+'</span>'
@@ -601,18 +609,17 @@ function renderBiz(list){
         +(p.time?'<span class="biz-time">'+esc(p.time)+'</span>':'')
         +'<span class="biz-go" data-goto="'+uid+'-'+upi+'">定位</span>'
         +'</div>';
-      if(logs.length){
-        h+='<div class="biz-latest" title="'+esc(logs[0].d)+' '+esc(logs[0].t)+'">📅 '+esc(logs[0].d)+' '+esc(logs[0].t)+'</div>';
+      if(NEWEST){
+        h+='<div class="biz-latest" title="'+esc(NEWEST.d)+' '+esc(NEWEST.t)+'">📅 '+esc(NEWEST.d)+' '+esc(NEWEST.t)+'</div>';
       }else if(p.note){
         h+='<div class="biz-latest" title="'+esc(p.note)+'">'+esc(p.note)+'</div>';
       }
-      if(memos.length){
-        h+='<div class="biz-latest memo" title="备忘">📝 备忘　'+esc(memos[0].d)+' '+esc(memos[0].t)+noteLink(memos[0])+'</div>';
+      if(M0){
+        h+='<div class="biz-latest memo" title="备忘">📝 备忘　'+esc(M0.d)+' '+esc(M0.t)+noteLink(M0)+'</div>';
       }
       if(logs.length||memos.length){
         h+='<div class="biz-logs">';
-        logs.forEach(function(lg){h+='<div class="blg"><b>'+esc(lg.d)+'</b>　'+esc(lg.t)+'</div>';});
-        memos.forEach(function(lg){h+='<div class="blg memo"><b>'+esc(lg.d)+'</b>　<span style="font-weight:700">备忘</span>　'+esc(lg.t)+noteLink(lg)+'</div>';});
+        TL2.forEach(function(lg){h+= lg.memo ? ('<div class="blg memo"><b>'+esc(lg.d)+'</b>　<span style="font-weight:700">备忘</span>　'+esc(lg.t)+noteLink(lg)+'</div>') : ('<div class="blg"><b>'+esc(lg.d)+'</b>　'+esc(lg.t)+'</div>');});
         h+='</div>';
       }else if(p.note){
         h+='<div class="biz-logs"><div class="blg">'+esc(p.note)+'</div></div>';
