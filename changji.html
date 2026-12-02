@@ -104,6 +104,7 @@ h1{font-size:24px;font-weight:800;letter-spacing:2px}
 .biz-unit{font-size:9px;background:#123a5e;color:#fff;padding:0 6px;border-radius:6px;font-weight:700}
 .pl.memo{color:#0e7490;background:#e0f5fa}
 .biz-latest.memo{color:#0e7490;white-space:normal;overflow:visible;text-overflow:clip}
+.biz-latest.desc{color:#9a8f7b}
 .nlink{color:#0e7490;font-weight:700;text-decoration:none;border-bottom:1px dashed #7cc7d6;white-space:nowrap;margin-left:3px}
 .biz-logs .blg .nlink{font-size:9.5px}
 .pl .nlink{font-size:10px}
@@ -610,10 +611,11 @@ function renderBiz(list){
         +(p.time?'<span class="biz-time">'+esc(p.time)+'</span>':'')
         +'<span class="biz-go" data-goto="'+uid+'-'+upi+'">定位</span>'
         +'</div>';
+      if(p.note){
+        h+='<div class="biz-latest desc" title="项目描述">'+esc(p.note)+'</div>';
+      }
       if(M0){
         h+='<div class="biz-latest memo" title="备忘">📝 备忘　'+esc(kvDk(M0.d))+' '+esc(kvTxt(M0.t))+noteLink(M0)+'</div>';
-      }else if(p.note){
-        h+='<div class="biz-latest" title="'+esc(p.note)+'">'+esc(p.note)+'</div>';
       }
       if(logs.length||memos.length){
         var REST=(M0?TL2.slice(1):TL2);
