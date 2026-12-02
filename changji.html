@@ -486,12 +486,13 @@ function fullPerson(p,isHr){
   }
   return h+'</div>';
 }
+function kvDk(d){return String(d||'').replace(/[.\/]/g,'-');}
 function projItem(p,id){
   var stc=p.st==='signed'?['已签约','a-signed']:(p.st==='void'?['作废','a-void']:['商机','a-opp']);
   var tl=[];
   (p.logs||[]).forEach(function(x){if(x&&x.d)tl.push({d:x.d,t:x.t||''});});
   (p.memo||[]).forEach(function(x){if(x&&x.d)tl.push({d:x.d,t:x.t||'',note:x.note,memo:true});});
-  tl.sort(function(a,b){return String(b.d||'').localeCompare(String(a.d||''));});
+  tl.sort(function(a,b){return kvDk(b.d).localeCompare(kvDk(a.d));});
   var seen={},tl2=[];tl.forEach(function(x){var k=x.d+'|'+x.t;if(seen[k])return;seen[k]=1;tl2.push(x);});
   var latest=tl2.map(function(m){return '<div class="pl'+(m.memo?' memo':'')+'">📅 '+esc(m.d)+' '+esc(m.t)+noteLink(m)+'</div>';}).join('');
   return '<div class="proj"'+(id?' id="'+id+'"':'')+'><div class="pt">'+esc(p.t)+(p.key?'<span class="keytag">★重点</span>':'')
@@ -732,7 +733,7 @@ doRender();
 
 /* ===== 页内多视图 ===== */
 function kvNum(s){var m=/([\d.]+)/.exec(s||'');return m?parseFloat(m[1]):0;}
-function kvLast(p){var a=[];(p.logs||[]).forEach(function(x){if(x.d)a.push(x.d);});(p.memo||[]).forEach(function(x){if(x.d)a.push(x.d);});a.sort();return a.length?a[a.length-1]:'';}
+function kvLast(p){var a=[];(p.logs||[]).forEach(function(x){if(x.d)a.push(String(x.d).replace(/[.\/]/g,'-'));});(p.memo||[]).forEach(function(x){if(x.d)a.push(String(x.d).replace(/[.\/]/g,'-'));});a.sort();return a.length?a[a.length-1]:'';}
 function kvAgo(d){if(!d)return 999;var t=new Date(String(d).replace(/[./]/g,'-')+'T00:00:00');if(isNaN(t))return 999;return Math.floor((Date.now()-t.getTime())/86400000);}
 var KV_ALL=[];
 DATA.forEach(function(u,i){
