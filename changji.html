@@ -616,11 +616,12 @@ function renderBiz(list){
         h+='<div class="biz-latest" title="'+esc(p.note)+'">'+esc(p.note)+'</div>';
       }
       if(logs.length||memos.length){
-        h+='<div class="biz-logs">';
-        TL2.forEach(function(lg){h+='<div class="blg memo"><b>'+esc(lg.d)+'</b>　'+esc(lg.t)+noteLink(lg)+'</div>';});
-        h+='</div>';
-      }else if(p.note){
-        h+='<div class="biz-logs"><div class="blg">'+esc(p.note)+'</div></div>';
+        var REST=(M0?TL2.slice(1):TL2);
+        if(REST.length){
+          h+='<div class="biz-logs">';
+          REST.forEach(function(lg){h+='<div class="blg memo"><b>'+esc(lg.d)+'</b>　'+esc(lg.t)+noteLink(lg)+'</div>';});
+          h+='</div>';
+        }
       }
       h+='</div>';
     });
