@@ -138,7 +138,8 @@ h1{font-size:24px;font-weight:800;letter-spacing:2px}
 .sub .st{font-weight:600;color:#2b3f55}
 .sub .sn{color:#8a94a0;font-size:10px}
 .sub .addr{margin:0}
-.extras .px.mnx{background:#f5f3ff;border-left:3px dashed #a78bfa;border-radius:3px;padding:1px 6px;color:#6d28d9}
+.px.mnx{display:inline-block;max-width:100%;white-space:normal;vertical-align:top;background:#f5f3ff;border-left:3px dashed #a78bfa;border-radius:3px;padding:1px 6px;color:#6d28d9;font-size:10.5px;line-height:1.5}
+.hp-x{margin-top:3px;line-height:1.5}
 .foot{margin:7px 8px 5px;text-align:center;font-size:11px;color:var(--text2);line-height:1.7}
 .phr{margin:0 0 0;background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden}
 .phr summary{padding:4px 9px;font-size:11px;font-weight:700;color:var(--primary);cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}
@@ -403,7 +404,7 @@ body.tab #panel{display:block}
 <div id="bizboard"></div>
 <div id="list"></div>
 <div class="foot">常记速查手册 · 数据来源：常记速查 + 政要国资人事看板 + 国资ICT看板<br>内部资料 · 请勿外传</div>
-<script src="data.js?v=20261202a"></script>
+<script src="data.js?v=20261202c"></script>
 <script src="notes.js?v=20261201c"></script>
 <script src="weekly.js?v=20261130-11"></script>
 <script src="schedule.js?v=20261202a"></script>
@@ -446,7 +447,7 @@ function deptPeopleHtml(dept,people,daddr,withCnt,noTitle,subs){
 }
 function personAge(p){var m=/^(\d{4})[./](\d{1,2})(?:[./](\d{1,2}))?/.exec(p.birth||'');if(!m)return'';var by=+m[1],bm=+m[2],bd=m[3]?+m[3]:1,n=new Date(),a=n.getFullYear()-by;if(n.getMonth()+1<bm||(n.getMonth()+1===bm&&n.getDate()<bd))a--;return(a>0&&a<120)?a+'岁':'';}
 function personIsLean(p){
-  return !p.img&&!p.pn&&!p.mn&&!(p.memo&&p.memo.length)&&!p.addr&&!(p.tags&&p.tags.length)&&(!p.track||p.track==='—')&&!p.hometown&&!p.education&&!p.level;
+  return !p.img&&!p.pn&&!PM(p)&&!(p.memo&&p.memo.length)&&!p.addr&&!(p.tags&&p.tags.length)&&(!p.track||p.track==='—')&&!p.hometown&&!p.education&&!p.level;
 }
 function personHtml(p,isHr){
   return personIsLean(p)&&!isHr?miniPerson(p):fullPerson(p,isHr);
@@ -482,14 +483,14 @@ function fullPerson(p,isHr){
     var hx=[];
     if(p.tel)hx.push('<a class="px" href="tel:'+esc(p.tel)+'" style="text-decoration:none"><b>📞</b> '+esc(p.tel)+'</a>');
     if(p.pn)hx.push('<span class="px"><b>📋</b> '+esc(p.pn)+'</span>');
-    if(p.mn)hx.push('<span class="px mnx"><b>💡</b> '+esc(p.mn)+'</span>');
+    if(PM(p))hx.push('<span class="px mnx"><b>💡</b> '+esc(PM(p))+'</span>');
     if(hx.length)h+='<div class="extras">'+hx.join('')+'</div>';
   }else{
     var ex=[];
     var mtags=(p.tags&&p.tags.length)?p.tags:[];
     if(mtags.length&&mtags.length<=2&&mtags.join('').length<=10&&!isHr){var tp=mtags.join(' · ');ex.push('<span class="px"><b>🏷</b> '+esc(tp)+'</span>');mtags=[];}
     if(p.pn)ex.push('<span class="px"><b>📋</b> '+esc(p.pn)+'</span>');
-    if(p.mn)ex.push('<span class="px mnx"><b>💡</b> '+esc(p.mn)+'</span>');
+    if(PM(p))ex.push('<span class="px mnx"><b>💡</b> '+esc(PM(p))+'</span>');
     if(p.addr)ex.push('<a class="addr" href="https://uri.amap.com/search?keyword='+encodeURIComponent('苏州 '+p.addr)+'" target="_blank" rel="noopener">📍 '+esc(p.addr)+'</a>');
     if(ex.length)h+='<div class="extras">'+ex.join('')+'</div>';
     if(p.memo&&p.memo.length)h+='<div class="pl memo" style="display:block;white-space:normal">📅 '+esc(p.memo[0].d)+' '+esc(p.memo[0].t)+noteLink(p.memo[0])+'</div>';
@@ -497,6 +498,7 @@ function fullPerson(p,isHr){
   }
   return h+'</div>';
 }
+function PM(p){return (p&&(p.mn||p.lian))||"";}
 function kvTxt(t){return String(t||'').replace(/^\s*\d{4}[.\-\/]\d{1,2}[.\-\/]\d{1,2}\s*[·\-—:：]?\s*/,'').replace(/^\s*备忘[　\s·\-—:：]*/,'');}
 function kvDk(d){return String(d||'').replace(/[.\/]/g,'-');}
 function projItem(p,id){
@@ -964,7 +966,9 @@ function hpAv(p){
 function prow(p){
   var idx=hrPush(p);
   return '<div class="hrowp" data-hr="'+idx+'">'+hpAv(p)
-   +'<div class="hp-t"><div class="hp-n">'+esc(p.n)+(p.mn?'<span class="px mnx" style="margin-left:5px">💡 '+esc(p.mn)+'</span>':'')+'</div><div class="hp-s">'+esc(p.t||'')+'</div></div>'
+   +'<div class="hp-t"><div class="hp-n">'+esc(p.n)+'</div><div class="hp-s">'+esc(p.t||'')+'</div>'
+   +(PM(p)?'<div class="hp-x"><span class="px mnx"><b>💡</b> '+esc(PM(p))+'</span></div>':'')
+   +'</div>'
    +'<span class="hp-a">›</span></div>';
 }
 function showHrDetail(i){
@@ -981,7 +985,7 @@ function showHrDetail(i){
   r('学历',esc(p.ed||''));
   r('履历',esc(p.cv||''));
   if(p.addr)r('地址','<a href="https://uri.amap.com/search?keyword='+encodeURIComponent('苏州 '+p.addr)+'" target="_blank" style="color:#0f766e">'+esc(p.addr)+' 导航 ›</a>');
-  if(p.mn)rows.push('<div class="sh-r" style="background:#f5f3ff"><em style="color:#6d28d9">联想</em><span style="color:#6d28d9;border-left:3px dashed #a78bfa;padding:1px 6px;border-radius:3px">💡 '+esc(p.mn)+'</span></div>');
+  if(PM(p))rows.push('<div class="sh-r" style="background:#f5f3ff"><em style="color:#6d28d9">联想</em><span style="color:#6d28d9;border-left:3px dashed #a78bfa;padding:1px 6px;border-radius:3px">💡 '+esc(PM(p))+'</span></div>');
   var av=p.img?'<img src="'+esc(p.img)+'" alt="">':'<div class="sh-ini">'+esc((p.n||'?').slice(0,1))+'</div>';
   box.innerHTML='<div class="sheet-mask"></div><div class="sheet-c"><div class="sh-h">'+av
    +'<div><div class="sh-nm">'+esc(p.n)+'</div><div class="sh-tp">'+esc((p.t||'')+(p.lv?' · '+p.lv:''))+'</div></div>'
@@ -1004,7 +1008,7 @@ function kvSoesSync(groups){
       function pick(v,w){return (v&&v!=='—')?v:(w||v||'—');}
       var r={n:p.name,t:p.post||'',lv:pick(p.level,o.lv),g:pick(p.g,o.g),b:pick(p.birth,o.b),nj:pick(p.hometown,o.nj),ed:pick(p.education,o.ed),cv:pick(p.track,o.cv),img:p.img||o.img||''};
       if(p.tel||o.tel)r.tel=p.tel||o.tel;
-      if(p.mn||o.mn)r.mn=p.mn||o.mn;
+      var _mp=p.mn||p.lian, _mo=o.mn||o.lian; if(_mp||_mo)r.mn=_mp||_mo;
       if(p.pn||o.pn)r.pn=p.pn||o.pn;
       return r;
     });
