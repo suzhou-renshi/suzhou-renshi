@@ -488,13 +488,17 @@ function fullPerson(p,isHr){
 }
 function projItem(p,id){
   var stc=p.st==='signed'?['已签约','a-signed']:(p.st==='void'?['作废','a-void']:['商机','a-opp']);
-  var latest=(p.logs&&p.logs.length)?('<div class="pl">📅 '+esc(p.logs[0].d)+' '+esc(p.logs[0].t)+'</div>'):'';
+  var tl=[];
+  (p.logs||[]).forEach(function(x){if(x&&x.d)tl.push({d:x.d,t:x.t||''});});
+  (p.memo||[]).forEach(function(x){if(x&&x.d)tl.push({d:x.d,t:x.t||'',note:x.note,memo:true});});
+  tl.sort(function(a,b){return String(b.d||'').localeCompare(String(a.d||''));});
+  var seen={},tl2=[];tl.forEach(function(x){var k=x.d+'|'+x.t;if(seen[k])return;seen[k]=1;tl2.push(x);});
+  var latest=tl2.map(function(m){return '<div class="pl'+(m.memo?' memo':'')+'">📅 '+esc(m.d)+' '+esc(m.t)+noteLink(m)+'</div>';}).join('');
   return '<div class="proj"'+(id?' id="'+id+'"':'')+'><div class="pt">'+esc(p.t)+(p.key?'<span class="keytag">★重点</span>':'')
     +'<span class="amt '+stc[1]+'">'+esc(p.amt||'—')+'</span></div>'
     +'<div class="meta2">'+(p.time?'<span>'+esc(p.time)+'</span>':'')+(p.income?'<span>回款 '+esc(p.income)+'</span>':'')+'<span>'+stc[0]+'</span></div>'
     +(p.note?'<div class="note">'+esc(p.note)+'</div>':'')
-    +latest
-    +((p.memo&&p.memo.length)?(p.memo.slice().sort(function(a,b){return String(b.d||'').localeCompare(String(a.d||''));}).map(function(m){return '<div class="pl memo">📅 '+esc(m.d)+' '+esc(m.t)+noteLink(m)+'</div>';}).join('')):'')+'</div>';
+    +latest+'</div>';
 }
 function render(list){
   var el=document.getElementById('list'),h='';
