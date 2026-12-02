@@ -143,7 +143,7 @@ window.HR_DATA = {
       aurl:"https://uri.amap.com/search?keyword=%E8%8B%8F%E5%B7%9E%E5%B8%82%E5%85%AC%E5%9B%AD%E8%B7%AF198%E5%8F%B7%20%E5%B8%82%E6%95%99%E8%82%B2%E5%B1%80"
 ,
       people: [
-      { n:"何永林", t:"市委教育工委书记、市教育局局长", lv:"正处级", g:"男", b:"1981.05", nj:"江苏靖江", ed:"大学", cv:"2026.04任命；省党代会代表", img:"images/heyonglin.jpg", lian:"永远0分" }
+      { n:"何永林", t:"市委教育工委书记、市教育局局长", lv:"正处级", g:"男", b:"1981.05", nj:"江苏靖江", ed:"大学", cv:"2026.04任命；省党代会代表", img:"images/heyonglin.jpg", lian:"永远0分", mn:"为何永远是0分" }
       ]
     },
     {
