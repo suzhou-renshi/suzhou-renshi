@@ -62,6 +62,8 @@
   .entry::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--brand2);}
   .entry .txt{white-space:pre-wrap;word-break:break-word;font-size:12.5px;}
   .entry .meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:6px;}
+  .entry .ph{margin-top:8px;}
+  .entry .ph img{display:block;width:100%;max-height:420px;object-fit:cover;border-radius:10px;border:1px solid var(--line);}
   .tag{font-size:11px;padding:2px 10px;border-radius:20px;font-weight:600;border:1px solid transparent;}
   .tag.t0{background:#e6f3ea;color:#22854e;border-color:#cbe8d5;}   /* 健康/生活·家庭 */
   .tag.t1{background:#efe9f8;color:#6a48c9;border-color:#ded4f6;}   /* 心得体会 */
@@ -400,7 +402,10 @@ const ENTRIES = [
   { date:"2026-11-29", time:"", tags:["生活·家庭","心得体会"],
     text:"今天生日中午吃饭，不纠结：选店、点菜都不纠结——吃什么不重要，重要的是一家人开开心心。不重要的事不耗时间精力，留给家人、身体、心情。" },
   { date:"2026-12-01", time:"", tags:["工作·客户","健康·生活"],
-    text:"晚与南京PBX同学碰头（江南院子·8位·二楼湖景包厢），席间喝的是无醇青岛啤酒：样子像啤酒，其实没有酒精。想喝的时候有这个替代，戒酒这条没破例。" }
+    text:"晚与南京PBX同学碰头（江南院子·8位·二楼湖景包厢），席间喝的是无醇青岛啤酒：样子像啤酒，其实没有酒精。想喝的时候有这个替代，戒酒这条没破例。" },
+  { date:"2026-12-02", time:"", tags:["生活·家庭"],
+    text:"中午在自己爸妈家吃饭，一家人给我过生日。一桌家常菜：砂锅鸡汤、玉米排骨汤、红烧鱼、卤牛肉、炒青菜，没买蛋糕，简单热闹。",
+    img:"images/shengri-2026-12-02.jpg" },
 ];
 /* ===== 日记数据结束 ===== */
 
@@ -450,6 +455,7 @@ function renderDays(groups, filter){
         <span class="day-count">${items.length} 条</span></div>`;
     items.forEach(e=>{
       html += `<div class="entry"><div class="txt">${esc(e.text)}</div>
+        ${e.img?`<div class="ph"><img src="${esc(e.img)}" alt="" loading="lazy"></div>`:""}
         <div class="meta">${e.tags.map(tagHTML).join("")}<span class="tm">${e.time||""}</span></div></div>`;
     });
     html += `</section>`;
