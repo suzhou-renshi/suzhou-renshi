@@ -439,8 +439,8 @@ function deptPeopleHtml(dept,people,daddr,withCnt,noTitle,subs,ddesc){
   var lean=people.filter(function(p){return personIsLean(p)&&postRank(p)>2;});
   var full=people.filter(function(p){return !personIsLean(p)||postRank(p)<=2;});
   var h='<div class="dept-sub">';
-  if(!noTitle)h+='<div class="dt">'+esc(dept)+(withCnt?' <span style="font-size:10px;
-  if(!noTitle&&ddesc)h+='<div class="dt-desc">'+esc(ddesc)+'</div>';color:#9a8a6e">'+people.length+'人</span>':'')+(daddr?(' <a class="addr" style="font-size:10px;margin:0 0 0 4px" href="https://uri.amap.com/search?keyword='+encodeURIComponent('苏州 '+daddr)+'" target="_blank" rel="noopener">📍 '+esc(daddr)+'</a>'):'')+'</div>';
+  if(!noTitle)h+='<div class="dt">'+esc(dept)+(withCnt?' <span style="font-size:10px;color:#9a8a6e">'+people.length+'人</span>':'')+(daddr?(' <a class="addr" style="font-size:10px;margin:0 0 0 4px" href="https://uri.amap.com/search?keyword='+encodeURIComponent('苏州 '+daddr)+'" target="_blank" rel="noopener">📍 '+esc(daddr)+'</a>'):'')+'</div>';
+  if(!noTitle&&ddesc)h+='<div class="dt-desc">'+esc(ddesc)+'</div>';
   if(full.length)h+='<div class="people">'+full.map(function(p){return fullPerson(p,false);}).join('')+'</div>';
   if(lean.length)h+='<div class="people dense">'+lean.map(function(p){return miniPerson(p);}).join('')+'</div>';
   if(subs&&subs.length)h+='<div class="subs">'+subs.map(function(sb){
