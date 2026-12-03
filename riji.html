@@ -153,7 +153,9 @@
   .fstat{flex:1;min-width:80px;background:#f7f5ee;border:1px solid var(--line);border-radius:10px;padding:5px 9px;}
   .fstat b{display:block;font-size:13px;color:var(--brand);font-weight:800;}
   .fstat span{font-size:11px;color:var(--sub);}
-  .fcard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-bottom:4px;position:relative;overflow:hidden;}
+  .fph{margin:6px 0 2px}
+.fph img{width:100%;max-height:240px;object-fit:cover;object-position:top;border-radius:8px;border:1px solid #e6e9ee;display:block}
+.fcard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-bottom:4px;position:relative;overflow:hidden;}
   .fcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(#f0a020,#d97706);}
   .fbar{margin:0 0 6px;}
   .fsearch{width:100%;padding:5px 10px;border:1px solid var(--line);border-radius:9px;background:#fbfaf6;
@@ -423,6 +425,9 @@ const ENTRIES = [
   { date:"2026-12-02", time:"", tags:["生活·家庭"],
     text:"中午在自己爸妈家吃饭，一家人给我过生日。一桌家常菜：砂锅鸡汤、玉米排骨汤、红烧鱼、卤牛肉、炒青菜，没买蛋糕，简单热闹。",
     img:"images/shengri-2026-12-02.jpg" },
+  { date:"2026-12-03", time:"", tags:["生活·家庭"],
+    text:"晚上聚餐三人：大伟、老Z。8点半先撤，一口酒没喝。大油边不错；火锅的牛羊肉一般般；另外有一款白色烤串，说是羊排肉，挺不错。",
+    img:"images/canting-lubianyang-2026-12-03.jpg" },
 ];
 /* ===== 日记数据结束 ===== */
 
@@ -629,6 +634,13 @@ initSleep();
 
 /* ===== 餐厅小档案（对话维护） ===== */
 const RESTAURANTS = [
+  { name:"路边羊烧烤酒场（新城店）", type:"烧烤·铜锅涮肉", area:"苏州·园区 湖西",
+    addr:"园区现代大道158号（新城邻里中心一带 · 地铁7号线积翠桥站2A口步行700m）",
+    img:"images/canting-lubianyang-2026-12-03.jpg",
+    visits:[
+      { d:"2026-12-03", with:"大伟、老Z（3人）", note:"8点半先撤·未喝酒" }
+    ],
+    memo:"大众点评 4.6 分 / 920 条评价 / 人均约 92 元；营业 17:00–次日 02:00；新城邻里中心美食热门榜第 1；有停车场、包间、可电话预订。当晚：大油边不错，火锅的牛羊肉一般，白色烤串（羊排肉）不错。" },
   { name:"唯蟹阁大酒店（蟹舫苑店）", type:"农家菜·品蟹", area:"昆山·巴城",
     addr:"昆山·巴城 阳澄湖蟹舫苑（近阳澄湖北收费站）",
     visits:[
@@ -768,6 +780,7 @@ function renderFood(){
       <div class="fname">${esc(r.name)}${r.type?`<span class="ftype">${esc(r.type)}</span>`:""}${lv?`<span class="fbadge">${esc(lv.slice(5))}</span>`:""}</div>
       ${r.area?`<div class="farea">📍 ${esc(r.area)}</div>`:""}
       <div class="faddr"><span>${esc(r.addr||"")}</span><a class="fnav" href="${nav}" target="_blank">🧭 高德导航</a></div>
+      ${r.img?`<div class="fph"><img src="${esc(r.img)}" alt="" loading="lazy"></div>`:""}
       ${(r.dishGroups&&r.dishGroups.length)?`<details class="fdishes"><summary class="fdt">🍽 推荐菜（共 ${r.dishGroups.reduce((a,g)=>a+g.items.length,0)} 道）<span class="fdt-hint">点击展开</span></summary><div class="fds">${r.dishGroups.map(g=>
         `<div class="dg"><span class="dgt">${esc(g.g)}</span>${g.items.map(x=>`<span class="dish">${esc(x.n)}<b>${esc(x.p||x.note||"")}</b></span>`).join("")}</div>`).join("")}</div></details>`:""}
       <div class="fvisits">${(r.visits||[]).slice().sort((a,b)=> (b.d||"").localeCompare(a.d||"")).map(v=>
