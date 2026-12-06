@@ -597,7 +597,7 @@ function renderSigned(list){
     (u.projects||[]).forEach(function(p){ if(p.st==='signed'){scount++;if(p.key)keyCount++;} });
   });
   var kw=(document.getElementById('q').value||'').trim().toLowerCase();
-  h+='<div class="unit"><div class="uhead signedhead"><span class="uname">✅ 签约清单</span><span class="usub">全部已签约 · 重点盯验收/审计/尾款/入收 · 点击展开历史 · 「定位」直达项目</span><span class="ucount">'+scount+' 个 · ★'+keyCount+' 重点</span></div><div class="block" style="padding:8px 10px">';
+  h+='<div class="unit"><div class="uhead signedhead"><span class="uname">✅ 签约清单</span><span class="usub">盯验收/审计/尾款/入收</span><span class="ucount">'+scount+' 个 · ★'+keyCount+' 重点</span></div><div class="block" style="padding:8px 10px">';
   list.forEach(function(u){
     if(!u.projects||!u.projects.length)return;
     (u.projects||[]).forEach(function(p){
