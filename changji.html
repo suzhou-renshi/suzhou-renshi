@@ -34,7 +34,7 @@ h1{font-size:24px;font-weight:800;letter-spacing:2px}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;height:26px;line-height:1;font-size:11px;padding:0 10px;border-radius:11px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);color:#dcebf9;font-weight:400;white-space:nowrap;cursor:pointer;transition:.15s;font-family:inherit}
 .chip:active{background:rgba(255,255,255,.28)}
-.chip.biz{background:#fff;color:#12304b;border-color:#fff;font-weight:700}
+.chip.biz{background:rgba(255,255,255,.12);color:#dcebf9;border-color:rgba(255,255,255,.16);font-weight:700}
 .projline{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:11px;color:var(--text2);margin:2px 2px 1px;padding:0}
 .projline b{color:#92400e;font-weight:800}
 .unit{margin-top:5px}
@@ -50,6 +50,8 @@ h1{font-size:24px;font-weight:800;letter-spacing:2px}
 .ucount{margin-left:auto;flex:0 0 auto;font-size:10px;font-weight:700;background:rgba(255,255,255,.92);color:#12304b;padding:2px 8px;border-radius:12px;position:relative;z-index:1;white-space:nowrap}
 .bizhead{background:linear-gradient(150deg,#92400e,#b45309)!important;box-shadow:0 2px 8px rgba(146,64,14,.22)}
 .bizhead::after{content:"商"}
+.signedhead{background:linear-gradient(150deg,#0f766e,#159e90)!important;box-shadow:0 2px 8px rgba(15,118,110,.22)}
+.signedhead::after{content:"签"}
 .block{margin-top:5px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:6px 8px}
 .block-title{font-size:12px;font-weight:800;color:var(--primary);margin-bottom:3px;display:flex;align-items:center;gap:6px}
 .block-title::before{content:"";width:4px;height:13px;background:var(--accent);border-radius:2px}
@@ -61,7 +63,7 @@ h1{font-size:24px;font-weight:800;letter-spacing:2px}
 /* 紧凑人员行：信息少的人不占整卡 */
 .people.dense{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
 .pmini{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 5px;max-width:100%;border:1px solid #e9e5d8;border-radius:7px;padding:3px 9px;background:#fbfaf6;font-size:11px}
-.pmini .nm{font-size:12px;font-weight:700;color:var(--primary)}
+.pmini .nm{font-size:11.5px;font-weight:700;color:var(--primary)}
 .pmini .pf{color:#9a8a6e;font-size:10px}
 .pmini .rl{color:#8a7d63;font-size:10px;white-space:normal;word-break:break-word}
 /* 卡内元信息合并一行 */
@@ -73,7 +75,7 @@ h1{font-size:24px;font-weight:800;letter-spacing:2px}
 .pav img{width:46px;height:46px;object-fit:cover;object-position:50% 20%;display:block}
 .p-body{flex:1;min-width:0}
 .p-top{display:flex;align-items:baseline;gap:6px}
-.nm{font-size:14px;font-weight:700;color:var(--primary)}
+.nm{font-size:12.5px;font-weight:700;color:var(--primary)}
 .pf{font-size:10px;color:var(--text2)}
 .rl{display:block;font-size:11px;color:var(--text2);margin:1px 0 4px}
 .tags{display:flex;flex-wrap:wrap;gap:4px}
@@ -307,7 +309,7 @@ body.tab #panel{display:block}
 .hrowp .hp-av{width:26px;height:26px;border-radius:8px;object-fit:cover;object-position:50% 20%;flex:0 0 auto}
 .hrowp .hp-ini{width:26px;height:26px;border-radius:50%;background:var(--primary);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .hrowp .hp-t{flex:1;min-width:0}
-.hrowp .hp-n{font-size:12.5px;font-weight:700;color:var(--text)}
+.hrowp .hp-n{font-size:11.5px;font-weight:700;color:var(--text)}
 .hrowp .hp-s{font-size:10.5px;color:var(--text2);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hrowp .hp-a{color:#b9c2ce;font-size:12px;flex:0 0 auto}
 .sheet{position:fixed;inset:0;z-index:70;display:none}
@@ -335,7 +337,7 @@ body.tab #panel{display:block}
 .toolbar .chips{padding:3px 0 0}
 .toolbar .chip{background:var(--card);border:1px solid var(--border);color:#5c6672;font-weight:400}
 .toolbar .chip:active{background:#e8eff6}
-.toolbar .chip.biz{background:var(--primary);color:#fff;border-color:var(--primary);font-weight:600;height:26px;padding:0 12px;margin-bottom:0;border-radius:14px;border-left-width:1px}
+.toolbar .chip.biz{background:var(--card);color:#5c6672;border-color:var(--border);font-weight:700}
 .toolbar .phr{margin:0 0 0}
 .catnav{display:flex;gap:5px;overflow-x:auto;padding:1px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .catnav::-webkit-scrollbar{display:none}
@@ -595,7 +597,7 @@ function renderSigned(list){
     (u.projects||[]).forEach(function(p){ if(p.st==='signed'){scount++;if(p.key)keyCount++;} });
   });
   var kw=(document.getElementById('q').value||'').trim().toLowerCase();
-  h+='<div class="unit"><div class="uhead bizhead"><span class="uname" style="color:#0d6b3f">✅ 签约清单</span><span class="usub">全部已签约 · 重点盯验收/审计/尾款/入收 · 点击展开历史 · 「定位」直达项目</span><span class="ucount">'+scount+' 个 · ★'+keyCount+' 重点</span></div><div class="block" style="padding:8px 10px">';
+  h+='<div class="unit"><div class="uhead signedhead"><span class="uname">✅ 签约清单</span><span class="usub">全部已签约 · 重点盯验收/审计/尾款/入收 · 点击展开历史 · 「定位」直达项目</span><span class="ucount">'+scount+' 个 · ★'+keyCount+' 重点</span></div><div class="block" style="padding:8px 10px">';
   list.forEach(function(u){
     if(!u.projects||!u.projects.length)return;
     (u.projects||[]).forEach(function(p){
@@ -779,7 +781,7 @@ bizChip.className='chip biz';bizChip.textContent='★商机';
 bizChip.onclick=function(){scrollToEl(document.getElementById('bizboard').firstChild);};
 chipsEl.appendChild(bizChip);
 var signedChip=document.createElement('div');
-signedChip.className='chip biz';signedChip.textContent='已签约';
+signedChip.className='chip biz';signedChip.textContent='签约';
 signedChip.onclick=function(){scrollToEl(document.getElementById('signedboard').firstChild);};
 chipsEl.appendChild(signedChip);
 DATA.forEach(function(u,i){
