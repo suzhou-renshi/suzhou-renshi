@@ -407,6 +407,7 @@ body.tab #panel{display:block}
 <div id="panel"></div>
 <div class="projline" id="projline"></div>
 <div id="bizboard"></div>
+<div id="signedboard"></div>
 <div id="list"></div>
 <div class="foot">常记速查手册 · 数据来源：常记速查 + 政要国资人事看板 + 国资ICT看板<br>内部资料 · 请勿外传</div>
 <script src="data.js?v=20261205e"></script>
@@ -586,6 +587,67 @@ function render(list){
   });
   el.innerHTML=h||'<div style="text-align:center;color:#999;padding:40px">未找到匹配内容</div>';
 }
+
+function renderSigned(list){
+  var el=document.getElementById('signedboard'),h='',scount=0,keyCount=0;
+  list.forEach(function(u){
+    if(!u.projects||!u.projects.length)return;
+    (u.projects||[]).forEach(function(p){ if(p.st==='signed'){scount++;if(p.key)keyCount++;} });
+  });
+  var kw=(document.getElementById('q').value||'').trim().toLowerCase();
+  h+='<div class="unit"><div class="uhead bizhead"><span class="uname" style="color:#0d6b3f">✅ 签约清单</span><span class="usub">全部已签约 · 重点盯验收/审计/尾款/入收 · 点击展开历史 · 「定位」直达项目</span><span class="ucount">'+scount+' 个 · ★'+keyCount+' 重点</span></div><div class="block" style="padding:8px 10px">';
+  list.forEach(function(u){
+    if(!u.projects||!u.projects.length)return;
+    (u.projects||[]).forEach(function(p){
+      if(p.st!=='signed')return;
+      if(kw){
+        var dnames=(u.depts||[]).map(function(d){return d.dept;}).join('');
+        var all=(p.t+p.amt+p.note+JSON.stringify(p.logs||[])+(u.title+u.sub+dnames)).toLowerCase();
+        if(all.indexOf(kw)<0)return;
+      }
+      var logs=p.logs||[];
+      var memos=p.memo||[];
+      function bdk(x){return String(x||'').replace(/[.\/]/g,'-');}
+      var TL=[];
+      logs.forEach(function(g){if(g&&g.d)TL.push({d:g.d,t:kvTxt(g.t),memo:false});});
+      memos.forEach(function(g){if(g&&g.d)TL.push({d:g.d,t:kvTxt(g.t),note:g.note,memo:true});});
+      TL.sort(function(a,b){return bdk(b.d).localeCompare(bdk(a.d));});
+      var _seen={},TL2=[];TL.forEach(function(x){var k=x.d+'|'+x.t;if(_seen[k])return;_seen[k]=1;TL2.push(x);});
+      var M0=TL2[0]||null;
+      var uid=(u._i!=null?u._i:-1), upi=p._pi;
+      h+='<div class="biz"><div class="biz-row">'
+        +'<span class="biz-name">'+(p.key?'★':'')+esc(p.t)+'</span>'
+        +'<span class="biz-unit">'+esc(p.vendor||u.short||u.title)+'</span>'
+        +'<span class="biz-amt">'+esc(p.amt||'—')+'</span>'
+        +(p.time?'<span class="biz-time">'+esc(p.time)+'</span>':'')
+        +(p.income?'<span class="biz-time" style="color:#b45309" title="入收">'+esc(p.income)+'</span>':'')
+        +'<span class="biz-go" data-goto="'+uid+'-'+upi+'">定位</span>'
+        +'</div>';
+      if(p.note){
+        h+='<div class="biz-latest desc" title="项目描述">'+esc(p.note)+'</div>';
+      }
+      if(p.income){
+        h+='<div class="biz-latest memo" style="color:#b45309" title="入收">💰 入收　'+esc(p.income)+'</div>';
+      }
+      if(M0){
+        h+='<div class="biz-latest memo" title="备忘">📝 备忘　'+esc(kvDk(M0.d))+' '+esc(kvTxt(M0.t))+noteLink(M0)+'</div>';
+      }
+      if(logs.length||memos.length){
+        var REST=(M0?TL2.slice(1):TL2);
+        if(REST.length){
+          h+='<div class="biz-logs">';
+          REST.forEach(function(lg){h+='<div class="blg memo"><b>'+esc(lg.d)+'</b>　'+esc(lg.t)+noteLink(lg)+'</div>';});
+          h+='</div>';
+        }
+      }
+      h+='</div>';
+    });
+  });
+  if(scount===0)h+='<div style="font-size:11px;color:#a1906f;padding:6px 2px">暂无已签约项目</div>';
+  h+='</div></div>';
+  el.innerHTML=h;
+}
+
 function renderBiz(list){
   var el=document.getElementById('bizboard'),h='',bcount=0,keyCount=0;
   list.forEach(function(u){
@@ -709,12 +771,17 @@ function doRender(){
   }
   render(ds);
   renderBiz(ds);
+  renderSigned(ds);
 }
 var chipsEl=document.getElementById('chips');
 var bizChip=document.createElement('div');
 bizChip.className='chip biz';bizChip.textContent='★商机';
 bizChip.onclick=function(){scrollToEl(document.getElementById('bizboard').firstChild);};
 chipsEl.appendChild(bizChip);
+var signedChip=document.createElement('div');
+signedChip.className='chip biz';signedChip.textContent='已签约';
+signedChip.onclick=function(){scrollToEl(document.getElementById('signedboard').firstChild);};
+chipsEl.appendChild(signedChip);
 DATA.forEach(function(u,i){
   var c=document.createElement('div');
   c.className='chip'; c.textContent=u.short||u.title;
