@@ -354,8 +354,8 @@
     <div class="today-status" id="todayStatus"></div>
     <div class="sleep-form">
       <div class="frow"><span class="flab">日期（醒来日）</span><input type="date" id="sDate"></div>
-      <div class="frow"><span class="flab">昨晚入睡</span><input type="time" id="sSleep"></div>
-      <div class="frow"><span class="flab">今早起床</span><input type="time" id="sWake"></div>
+      <div class="frow"><span class="flab">昨晚入睡（24时制）</span><input type="text" inputmode="numeric" maxlength="5" placeholder="如 23:30" id="sSleep" autocomplete="off"></div>
+      <div class="frow"><span class="flab">今早起床（24时制）</span><input type="text" inputmode="numeric" maxlength="5" placeholder="如 07:30" id="sWake" autocomplete="off"></div>
       <div class="sbtns"><button id="sSave">保存</button><button id="sExport" class="ghost">导出备份</button></div>
     </div>
     <div class="sleep-stats" id="sleepStats"></div>
@@ -600,16 +600,37 @@ function renderSleep(){
   }).join("") : `<div class="none">还没有作息记录，先记下今天吧。</div>`;
 }
 
+function t24Digits(v){return (v||'').replace(/\D/g,'').slice(0,4);}
+function t24Format(v){var d=t24Digits(v);if(d.length<=2)return d;if(d.length===3)return d.charAt(0)+':'+d.slice(1);return d.slice(0,2)+':'+d.slice(2);}
+function t24Normalize(v){
+  var d=t24Digits(v);
+  if(!d)return '';
+  if(d.length<=2){d=(d+'00').slice(0,4);}
+  else if(d.length===3){d='0'+d;}
+  var h=parseInt(d.slice(0,2),10), m=parseInt(d.slice(2,4),10);
+  if(isNaN(h)||isNaN(m)||h>23||m>59)return null;
+  return ('0'+h).slice(-2)+':'+('0'+m).slice(-2);
+}
+function bindTime24(el){
+  el.addEventListener('input', function(){ el.value=t24Format(el.value); });
+  el.addEventListener('blur', function(){
+    var v=t24Normalize(el.value);
+    if(v===null){ el.value=''; el.setAttribute('data-bad','1'); }
+    else { el.value=v; el.removeAttribute('data-bad'); }
+  });
+}
 function initSleep(){
   const dEl=document.getElementById("sDate");
   const wEl=document.getElementById("sWake");
   const sEl=document.getElementById("sSleep");
+  bindTime24(wEl); bindTime24(sEl);
   dEl.value = todayStr();
   const ex = loadSleep().find(r=> r.date===dEl.value);
   if(ex){ wEl.value=ex.wake||""; sEl.value=ex.sleep||""; }
   document.getElementById("sSave").addEventListener("click", ()=>{
     const date = dEl.value || todayStr();
-    const wake = wEl.value, sleep = sEl.value;
+    const wake = t24Normalize(wEl.value), sleep = t24Normalize(sEl.value);
+    if(wake===null || sleep===null){ alert("时间请按 24 小时制填写，例如 23:30、07:30"); return; }
     if(!wake && !sleep){ alert("请至少填一个入睡或起床时间"); return; }
     let arr = loadSleep().filter(r=> r.date!==date);
     arr.push({date, wake, sleep});
