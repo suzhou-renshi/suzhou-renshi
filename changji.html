@@ -311,6 +311,8 @@ body.tab #panel{display:block}
 .hrowp .hp-t{flex:1;min-width:0}
 .hrowp .hp-n{font-size:11.5px;font-weight:700;color:var(--text)}
 .hrowp .hp-s{font-size:10.5px;color:var(--text2);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrowp .hp-memo{font-size:10px;color:#0e7490;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrowp .hp-memo{font-size:10px;color:#0e7490;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hrowp .hp-a{color:#b9c2ce;font-size:12px;flex:0 0 auto}
 .sheet{position:fixed;inset:0;z-index:70;display:none}
 .sheet.on{display:block}
@@ -326,6 +328,8 @@ body.tab #panel{display:block}
 .sh-r:last-child{border-bottom:0}
 .sh-r em{flex:0 0 42px;font-style:normal;color:var(--text2);font-size:11px;padding-top:1px}
 .sh-r span{flex:1;min-width:0;word-break:break-word}
+.sh-memo-img{max-width:100%;max-height:220px;border-radius:6px;margin-top:4px;display:block;object-fit:cover}
+.sh-memo-img{max-width:100%;max-height:220px;border-radius:6px;margin-top:4px;display:block;object-fit:cover}
 .toolbar{position:sticky;top:0;z-index:29;margin:0 0 2px;padding:3px 8px 2px;background:rgba(243,245,248,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
 .toolbar .search{margin:2px 0 0;background:var(--card);border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;gap:6px;padding:0 12px;height:36px;color:var(--text)}
 .toolbar .search input{flex:1;background:none;border:none;outline:none;color:var(--text);font-size:12.5px;font-family:inherit;min-width:0}
@@ -412,7 +416,7 @@ body.tab #panel{display:block}
 <div id="signedboard"></div>
 <div id="list"></div>
 <div class="foot">常记速查手册 · 数据来源：常记速查 + 政要国资人事看板 + 国资ICT看板<br>内部资料 · 请勿外传</div>
-<script src="data.js?v=20261221a"></script>
+<script src="data.js?v=20261221b"></script>
 <script src="notes.js?v=20261221a"></script>
 <script src="weekly.js?v=20261130-11"></script>
 <script src="schedule.js?v=20261205a"></script>
@@ -1042,9 +1046,11 @@ function hpAv(p){
 }
 function prow(p){
   var idx=hrPush(p);
+  var mm='';
+  if(p.memo&&p.memo.length){var m0=p.memo[0];mm='<div class="hp-memo">📅 '+esc(m0.d||'')+' '+esc(m0.t||'')+(m0.img?' 📷':'')+'</div>';}
   return '<div class="hrowp" data-hr="'+idx+'">'+hpAv(p)
    +'<div class="hp-t"><div class="hp-n">'+esc(p.n)+'</div><div class="hp-s">'+esc(p.t||'')+'</div>'
-   +(PM(p)?'<div class="hp-x"><span class="px mnx"><b>💡</b> '+esc(PM(p))+'</span></div>':'')
+   +(PM(p)?'<div class="hp-x"><span class="px mnx"><b>💡</b> '+esc(PM(p))+'</span></div>':'')+mm
    +'</div>'
    +'<span class="hp-a">›</span></div>';
 }
@@ -1063,6 +1069,11 @@ function showHrDetail(i){
   r('履历',esc(p.cv||''));
   if(p.addr)r('地址','<a href="https://uri.amap.com/search?keyword='+encodeURIComponent('苏州 '+p.addr)+'" target="_blank" style="color:#0f766e">'+esc(p.addr)+' 导航 ›</a>');
   if(PM(p))rows.push('<div class="sh-r" style="background:#f5f3ff"><em style="color:#6d28d9">联想</em><span style="color:#6d28d9;border-left:3px dashed #a78bfa;padding:1px 6px;border-radius:3px">💡 '+esc(PM(p))+'</span></div>');
+  (p.memo||[]).forEach(function(m){
+    var mm='<div>📅 '+esc(m.d||'')+' '+esc(m.t||'')+'</div>';
+    if(m.img)mm+='<a href="'+esc(m.img)+'" target="_blank"><img class="sh-memo-img" src="'+esc(m.img)+'" alt="" loading="lazy"></a>';
+    rows.push('<div class="sh-r" style="background:#f0fbfd"><em style="color:#0e7490">备忘</em><span style="color:#0e7490">'+mm+'</span></div>');
+  });
   var av=p.img?'<img src="'+esc(p.img)+'" alt="">':'<div class="sh-ini">'+esc((p.n||'?').slice(0,1))+'</div>';
   box.innerHTML='<div class="sheet-mask"></div><div class="sheet-c"><div class="sh-h">'+av
    +'<div><div class="sh-nm">'+esc(p.n)+'</div><div class="sh-tp">'+esc((p.t||'')+(p.lv?' · '+p.lv:''))+'</div></div>'
