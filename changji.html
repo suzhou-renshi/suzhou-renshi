@@ -412,7 +412,7 @@ body.tab #panel{display:block}
 <div id="signedboard"></div>
 <div id="list"></div>
 <div class="foot">常记速查手册 · 数据来源：常记速查 + 政要国资人事看板 + 国资ICT看板<br>内部资料 · 请勿外传</div>
-<script src="data.js?v=20261207a"></script>
+<script src="data.js?v=20261221a"></script>
 <script src="notes.js?v=20261221a"></script>
 <script src="weekly.js?v=20261130-11"></script>
 <script src="schedule.js?v=20261205a"></script>
@@ -1164,7 +1164,7 @@ function kvHr(){
    +'<div class="box"><b>'+soesD.length+'</b><span>市属国资</span></div></div>'
    +'<div class="hrs-wrap"><input id="hrSearch" class="hrs" type="search" placeholder="🔍 搜姓名 / 职务 / 单位…" autocomplete="off">'
    +'<div id="hrHits" class="hrs-hits" style="display:none"></div><div id="hrResBox" style="display:none"></div></div>';
-  var lat=(D.latest||[]).slice(-6).reverse();
+  var lat=(D.latest||[]).slice().sort(function(a,b){return String(b.d||'').localeCompare(String(a.d||''));}).slice(0,6);
   if(lat.length){
     h+='<div class="blk"><h3>最近动态 <em>信息截至 '+esc(D.updated||'—')+'</em></h3><div class="rc" style="padding:10px 12px">';
     lat.forEach(function(c){
