@@ -49,7 +49,7 @@ h1{font-size:24px;font-weight:800;letter-spacing:2px}
 .usub{font-size:9.5px;color:#bacbdb;position:relative;z-index:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto;min-width:0;letter-spacing:-.2px}
 .ucount{margin-left:auto;flex:0 0 auto;font-size:10px;font-weight:700;background:rgba(255,255,255,.92);color:#12304b;padding:2px 8px;border-radius:12px;position:relative;z-index:1;white-space:nowrap}
 .uam{font-size:10px;color:#0f766e;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:9px;padding:0 6px;margin-left:5px;white-space:nowrap;flex:0 0 auto}
-.ukb{font-size:10px;color:#7c2d12;background:#fff7ed;border:1px solid #fed7aa;border-radius:9px;padding:0 6px;margin-left:4px;white-space:nowrap;flex:0 0 auto}
+.ukb{cursor:pointer;font-size:10px;color:#7c2d12;background:#fff7ed;border:1px solid #fed7aa;border-radius:9px;padding:0 6px;margin-left:4px;white-space:nowrap;flex:0 0 auto}
 .bizhead{background:linear-gradient(150deg,#92400e,#b45309)!important;box-shadow:0 2px 8px rgba(146,64,14,.22)}
 .bizhead::after{content:"商"}
 .signedhead{background:linear-gradient(150deg,#0f766e,#159e90)!important;box-shadow:0 2px 8px rgba(15,118,110,.22)}
@@ -419,7 +419,7 @@ body.tab #panel{display:block}
 <div id="list"></div>
 <div class="foot">常记速查手册 · 数据来源：常记速查 + 政要国资人事看板 + 国资ICT看板<br>内部资料 · 请勿外传</div>
 <script src="data.js?v=20261222c"></script>
-<script src="notes.js?v=20261222b"></script>
+<script src="notes.js?v=20261222c"></script>
 <script src="weekly.js?v=20261130-11"></script>
 <script src="schedule.js?v=20261205a"></script>
 <script>
@@ -590,7 +590,7 @@ function render(list){
       if(parts.length)bizHtml='<div class="ubiz">'+parts.join('')+'</div>';
     }
     var udescHtml=(u.hr&&u.hr.desc)?('<div style="padding:0 12px 4px"><div class="dt-desc">'+esc(u.hr.desc)+'</div></div>'):'';
-    h+='<div class="unit" id="u-'+u._i+'"><div class="uhead"><span class="uname">'+esc(u.title)+'</span><span class="usub">'+esc(u.sub)+'</span>'+(u.am?'<span class="uam" title="客户经理">'+esc(u.am)+'</span>':'')+(u.kb?'<span class="ukb" title="母公司合并口径 · 2025-11">'+u.kb.n+'户 · '+(u.kb.fee/10000).toFixed(2)+'万</span>':'')+'<span class="ucount">'+ucountTxt+'</span></div>'+uaddrHtml+bizHtml+udescHtml
+    h+='<div class="unit" id="u-'+u._i+'"><div class="uhead"><span class="uname">'+esc(u.title)+'</span><span class="usub">'+esc(u.sub)+'</span>'+(u.am?'<span class="uam" title="客户经理">'+esc(u.am)+'</span>':'')+(u.kb?'<span class="ukb" data-kb="'+esc(u.short)+'" title="点击查看户数与收入清单">'+u.kb.n+' 户 · '+(u.kb.fee/10000).toFixed(2)+' 万 ›</span>':'')+'<span class="ucount">'+ucountTxt+'</span></div>'+uaddrHtml+bizHtml+udescHtml
       +hrHtml+contactHtml+projHtml+'</div>';
   });
   el.innerHTML=h||'<div style="text-align:center;color:#999;padding:40px">未找到匹配内容</div>';
@@ -1366,6 +1366,35 @@ kvRoute();
 
 </script>
 
-<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){});}</script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){});}
+/* 点击橙色胶囊：集团口径户数与收入明细 */
+function showKbSheet(short){
+  var u=null;DATA.forEach(function(x){if(x.short===short)u=x;});
+  if(!u||!u.kb)return;
+  var box=document.getElementById('kbSheet');
+  if(!box){box=document.createElement('div');box.id='kbSheet';box.className='sheet';document.body.appendChild(box);}
+  var list=(u.kbl||[]).slice().sort(function(a,b){return b.f-a.f;});
+  var rows='';
+  list.forEach(function(m){
+    rows+='<div class="sh-r"><em>'+esc(m.n)+'</em><span>'+(m.f/10000).toFixed(2)+' 万</span></div>';
+  });
+  if(!list.length)rows='<div class="sh-r"><em>暂无明细</em><span>—</span></div>';
+  box.innerHTML='<div class="sheet-mask"></div><div class="sheet-c">'
+   +'<div class="sh-h"><div><div class="sh-nm">'+esc(u.title)+'</div>'
+   +'<div class="sh-tp">'+(u.kb.src||'')+' · '+u.kb.n+' 户 · '+(u.kb.fee/10000).toFixed(2)+' 万元/月（2025-11）</div>'
+   +'<div class="sh-tp">客户经理 '+esc(u.am||'—')+'</div></div><span class="sh-x">✕</span></div>'
+   +'<div style="max-height:58vh;overflow:auto"><div class="sh-b">'+rows+'</div></div></div>';
+  box.classList.add('on');
+  box.querySelector('.sheet-mask').onclick=function(){box.classList.remove('on');};
+  box.querySelector('.sh-x').onclick=function(){box.classList.remove('on');};
+}
+document.getElementById('list').addEventListener('click',function(e){
+  var c=e.target.closest('.ukb');
+  if(!c)return;
+  e.preventDefault();e.stopPropagation();
+  showKbSheet(c.getAttribute('data-kb'));
+});
+
+</script>
 </body>
 </html>
