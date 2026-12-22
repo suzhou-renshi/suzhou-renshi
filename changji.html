@@ -589,7 +589,7 @@ function render(list){
       if(parts.length)bizHtml='<div class="ubiz">'+parts.join('')+'</div>';
     }
     var udescHtml=(u.hr&&u.hr.desc)?('<div style="padding:0 12px 4px"><div class="dt-desc">'+esc(u.hr.desc)+'</div></div>'):'';
-    h+='<div class="unit" id="u-'+u._i+'"><div class="uhead"><span class="uname">'+esc(u.title)+'</span><span class="usub">'+esc(u.sub)+'</span>+(u.am?'<span class="uam" title="客户经理">'+esc(u.am)+'</span>':'')<span class="ucount">'+ucountTxt+'</span></div>'+uaddrHtml+bizHtml+udescHtml
+    h+='<div class="unit" id="u-'+u._i+'"><div class="uhead"><span class="uname">'+esc(u.title)+'</span><span class="usub">'+esc(u.sub)+'</span>'+(u.am?'<span class="uam" title="客户经理">'+esc(u.am)+'</span>':'')+'<span class="ucount">'+ucountTxt+'</span></div>'+uaddrHtml+bizHtml+udescHtml
       +hrHtml+contactHtml+projHtml+'</div>';
   });
   el.innerHTML=h||'<div style="text-align:center;color:#999;padding:40px">未找到匹配内容</div>';
