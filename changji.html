@@ -112,7 +112,12 @@ h1{font-size:24px;font-weight:800;letter-spacing:2px}
 .biz-name{font-size:12.5px;font-weight:800;color:#78350f}
 .biz-unit{font-size:9px;background:#123a5e;color:#fff;padding:0 6px;border-radius:6px;font-weight:700}
 .pl.memo{color:#0e7490;background:#e0f5fa}
-.memo-thumb{max-width:100%;max-height:180px;border-radius:6px;margin-top:3px;display:block;object-fit:cover}
+.memo-thumb{width:56px;height:56px;border-radius:6px;object-fit:cover;display:inline-block;margin-top:2px;border:1px solid #cdeaf2;vertical-align:middle}
+a.memo-tap{display:inline-flex;align-items:center;gap:5px;text-decoration:none;color:#0e7490;font-size:10.5px;line-height:1}
+.imgview{position:fixed;inset:0;background:rgba(8,18,28,.93);display:none;align-items:center;justify-content:center;z-index:9999;padding:14px}
+.imgview.on{display:flex}
+.imgview img{max-width:96vw;max-height:86vh;border-radius:8px;box-shadow:0 10px 34px rgba(0,0,0,.55)}
+.imgview .ivx{position:absolute;top:12px;right:18px;color:#fff;font-size:22px;font-weight:700;line-height:1}
 .dt-desc{font-size:10.5px;color:#7b6a4e;background:#faf7f0;border:1px dashed #e8ddc8;border-radius:7px;padding:4px 8px;margin:2px 0 6px;line-height:1.55}
 
 .biz-latest.memo{color:#0e7490;white-space:normal;overflow:visible;text-overflow:clip}
@@ -514,7 +519,7 @@ function fullPerson(p,isHr){
     if(PM(p))ex.push('<span class="px mnx"><b>💡</b> '+esc(PM(p))+'</span>');
     if(p.addr)ex.push('<a class="addr" href="https://uri.amap.com/search?keyword='+encodeURIComponent('苏州 '+p.addr)+'" target="_blank" rel="noopener">📍 '+esc(p.addr)+'</a>');
     if(ex.length)h+='<div class="extras">'+ex.join('')+'</div>';
-    if(p.memo&&p.memo.length)p.memo.forEach(function(m){h+='<div class="pl memo" style="display:block;white-space:normal">📅 '+esc(m.d||'')+' '+esc(m.t||'')+noteLink(m)+(m.img?'<br><a href="'+esc(m.img)+'" target="_blank"><img class="memo-thumb" src="'+esc(m.img)+'" alt="" loading="lazy"></a>':'')+'</div>';});
+    if(p.memo&&p.memo.length)p.memo.forEach(function(m){h+='<div class="pl memo" style="display:block;white-space:normal">📅 '+esc(m.d||'')+' '+esc(m.t||'')+noteLink(m)+(m.img?'<br><a class="memo-tap" href="'+esc(m.img)+'" data-img="'+esc(m.img)+'"><img class="memo-thumb" src="'+esc(m.img)+'" alt="" loading="lazy"><span>点开看大图 ›</span></a>':'')+'</div>';});
     if(mtags.length)h+='<div class="tags">'+tagsHtml(mtags)+'</div>';
   }
   return h+'</div>';
@@ -822,6 +827,26 @@ document.getElementById('clr').addEventListener('click',function(){var q=documen
     el.scrollLeft=before+e.deltaY;
     if(el.scrollLeft!==before)e.preventDefault();
   },{passive:false});
+})();
+// 备忘缩略图：点击弹出大图查看，点空白/✕/再点图关闭
+(function(){
+  var v=document.createElement('div');
+  v.className='imgview';
+  v.innerHTML='<span class="ivx">✕</span><img alt="">';
+  document.body.appendChild(v);
+  var big=v.querySelector('img');
+  function close(){v.classList.remove('on');big.removeAttribute('src');}
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('.memo-tap');
+    if(a){
+      e.preventDefault();
+      big.src=a.getAttribute('data-img')||a.getAttribute('href');
+      v.classList.add('on');
+      return;
+    }
+    if(v.classList.contains('on')&&(e.target===v||e.target.classList.contains('ivx')||e.target===big))close();
+  });
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
 })();
 // 商机板块交互：点击行展开/收起历史，点击"定位"直达项目
 document.getElementById('bizboard').addEventListener('click',function(e){
