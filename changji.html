@@ -1301,7 +1301,7 @@ function noteCard(n,color){
   return '<div class="pgrp note-g'+(n.hl?' open':'')+'" id="note-'+esc(slug)+'">'
    +'<div class="pgrp-h"><span class="ntag" style="background:'+color+'1a;color:'+color+'">'+esc(n.cat||'未分类')+'</span>'
    +'<span class="nm">'+esc(n.title)+'</span><span class="cnt">'+esc(n.d||'')+'</span><span class="arw">▶</span></div>'
-   +'<div class="pgrp-b"'+(n.hl?'':' style="display:none"')+'><div class="nb">'+body+'</div></div></div>';
+   +'<div class="pgrp-b" style="display:none"><div class="nb">'+body+'</div></div></div>';
 }
 function notesList(){
   var arr=notesSorted(),cmap=notesColorMap();
