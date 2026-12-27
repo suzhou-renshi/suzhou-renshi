@@ -113,6 +113,21 @@
   .mdot{flex:0 0 auto;width:5px;height:5px;border-radius:50%;background:#22854e;margin-top:6px;}
   .mt{flex:1;display:block;font-size:12px;color:#374151;line-height:1.45;white-space:pre-wrap;}
 
+  .rdng{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 13px;box-shadow:var(--shadow);}
+  .rdng h2{margin:0 0 4px;font-size:15px;font-weight:800;}
+  .rdng .s-sub{color:var(--sub);font-size:11px;margin:0 0 6px;}
+  .rhit{border:1px solid var(--line);border-radius:10px;margin-top:6px;background:#fff;overflow:hidden;}
+  .rhit .rh{display:flex;align-items:center;gap:7px;padding:8px 10px;cursor:pointer;}
+  .rhit .rh i{flex:0 0 auto;font-size:11px;color:#94a3b8;transition:transform .15s;font-style:normal;line-height:1;}
+  .rhit.open .rh i{transform:rotate(90deg);}
+  .rhit .rh b{flex:1;font-size:12.5px;font-weight:600;color:#1f2937;line-height:1.4;}
+  .rhit .rd2{flex:0 0 auto;font-size:10.5px;color:#94a3b8;}
+  .rhit .rbody{display:none;padding:8px 10px 10px;border-top:1px dashed var(--line);}
+  .rhit.open .rbody{display:block;}
+  .rsrc{font-size:11px;color:#64748b;margin-bottom:6px;}
+  .rsrc a{color:#2563eb;text-decoration:none;border-bottom:1px solid #bfdbfe;}
+  .rtxt{font-size:12px;color:#374151;white-space:pre-wrap;line-height:1.55;}
+
   /* sleep tracker */
   .sleep{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 13px;box-shadow:var(--shadow);}
   .sleep h2{margin:0 0 4px;font-size:15px;font-weight:800;}
@@ -366,6 +381,12 @@
     <h2>极简主义 · 心得档案</h2>
     <p class="s-sub">不定期沉淀的工作、生活小心得，一条条记录。想追加时，消息以「极简」开头即可，我把它加到这里。</p>
     <div id="minimalList"></div>
+  </section>
+
+  <section class="rdng" id="rdng">
+    <h2>极简书摘 · 原文笔记</h2>
+    <p class="s-sub">读过的极简类文章整篇存档（全文中文译写），点标题展开看内容，文末附原文地址。想收录新文章，把链接发我即可。</p>
+    <div id="rdngList"></div>
   </section>
 
   <section class="food" id="food">
@@ -952,6 +973,31 @@ function renderMinimal(){
     `<div class="mrow"><span class="mdot"></span><span class="mt">${esc(m.text)}</span></div>`).join("");
 }
 renderMinimal();
+
+/* ===== 极简书摘 · 原文笔记（对话维护） ===== */
+const RDNG = [
+  {
+    d:"2026-12-27", src:"ミニマリストしぶのブログ · 2026-09-11",
+    title:"两次登上 ABEMA Prime：放手房子、住进特斯拉，极简·简主义·极繁之别",
+    url:"https://sibu2.com/abema-prime/",
+    text:"【作者】ミニマリストしぶ（しぶ），日本极简主义博客 sibu2.com 的博主。本篇回顾他两次上 ABEMA Prime 节目的内容：2024 年 10 月（EXIT 主持）讲三种「〇〇リスト」，2026 年 5 月（ひろゆき主持）讲「拥有是否等于幸福」。\n\n【2026 年 5 月：放手房子，住进特斯拉】\n他从 2026 年元旦起退掉房子，住进特斯拉 Model Y。这期请了他和一位收了 30 年复古游戏、为此买下整栋老宅做收藏室的极繁主义者二ボポ对谈；节目组干脆把他那辆车横停在演播室外、从车里连线——他的「家」直接开到了节目门口。\n【车里的家】车头前备箱就是衣柜：8 件全黑的四季衣、剃须刀牙刷等日用品、拍摄器材，全部家当就这些（全黑色）。后座常年放平、铺着特斯拉专用床垫，宽约小双人床。驾驶座装一块折叠桌就是工位——座椅本为长途驾驶设计，一坐四五个小时，线上整理指导就在这儿干；腰酸就下车站一会儿，到处都是家，走两步就算「客厅」。\n【为什么是特斯拉、不是房车】①等自动驾驶：在美国试乘时被打动，若一两年内可用，睡着觉车就到了别处；②纯电动车没有怠速：整夜开空调也几乎不掉电、无积碳无噪音，还有专门的露营模式——「对我来说这是一辆会移动的高级胶囊旅馆」。同场的夏野刚从技术侧补充：EV 驱动用电很大，但生活用电很小，80kWh 左右的电池一边开空调一边生活绰绰有余。③它仍是辆普通轿车，进城、投币停车都不受限（这是相对房车的另一个优势）。\n【生活细节】车载小冰箱里只有纳豆、牛油果（每天吃）和水。饮食基本外食，忙时在服务区解决——「有点像住在服务区」。停车位只为车库证明而租，几乎不用；今年已跑 1.5 万公里，下一个目标是环日本一周。\n【ひろゆき的点评】节目摆出「减物 vs 收藏」的对决，ひろゆき却看穿：两人其实很像——都对别人觉得没有价值的事异常执着、把人生押在上面，而且不需要被别人理解。しぶ自己也认：他有电子书集全卷、环日本这样的「收藏欲」，只是选择用无形之物持有——持有实物要更大的房子、房租和打扫。ひろゆき自己也减了物：「东西放着，就得一直为它付那份房租；卖掉、真需要时再买回来，反而更便宜」——与しぶ「拥有物品就是成本」完全同一个意思。被问到结婚：到时候就正常回家住；若对方爱囤东西，「分居婚」（同一栋楼各住一间）也可以接受。\n\n【2024 年 10 月：三种人的区别】\n节目给出的定义：极简主义者＝只持有必要最低限度的物品生活；简主义者＝为简化选择而减少物品；极繁主义者＝被大量心爱之物围绕生活。他是作为「搬家 13 分钟收拾完」的极简者出场的。\n【持有与不持有】持有：沙发床、带投影功能的吸顶灯、扫地机器人、滚筒洗烘一体机、一人份餐具、防灾包、游戏机。反倒是「没有什么」更说明问题：没有冰箱、窗帘、微波炉、桌子、洗发水（只用热水洗）。他说不是因为能忍，而是没有反而更轻松：没有洗发水，就没了「快用完得补货」这件事；没有冰箱，就不会囤出过期问题——管理这件「事」消失了。桌子用窗台外飘和壁橱凸出来代替。减物的起点很实在：打工时代月入约 10 万日元，听说搬家初期费用要 20 万，干脆不买东西；省下的钱让他后来能一件一件买好的（iPhone 每年换新，以卖旧为前提，一年后能回七成，花费其实不大）。被问「成家怎么办」：极简是「按必要最低限度生活」，人生阶段变了，该增的自然就增。\n【简主义者やまだ】机械设计工程师，「能不能把两个合成一个」是职业思维的延伸：把床、被褥、床垫、沙发这些睡眠选项全部排除，只留一个睡袋；衣服尽量全黑——选颜色这件事本身就要消耗能量。他曾以极简为目标受挫，后来放弃完美主义，改做「60 分主义的简主义者」。最好的一句：极简是物减了、事跟着变少；简主义是事先减了、物跟着变少——殊途同归。しぶ补充观察：SNS 上的极简者看起来太苦行，大家不好意思自称极简，「简主义者」这个词正好成了台阶，两者在「不想做无用功」上相通。\n【极繁主义者杉浦】椅子收藏家，为了摆椅子从公寓换成了一户建（从巴厘岛连线出演）。他的收尾最好：「有讲究地选择不持有，和有讲究地选择持有，只是选择不同；认真对待物品这一点，大家都一样。」另外极繁主义在海外很受关注，Instagram 上 #maximalist 有 30 万以上帖子。\n\n【两期连起来看】2024 年讲「减物的生活」，2026 年已经讲「把房子整个放手」；但他说自己做的事没变：自己决定必要最低限，把省下的部分投到别的事上——现在那件事是环日本一周。\n\n【我的收获】拥有物品就是成本（房租＋打扫＋心神）；买东西前先问它要占用我多少；省下的时间、钱、精力，投到真正想做的事上（对应我：陪家人、跑步、早睡）。\n【原文】https://sibu2.com/abema-prime/（日文，2026-09-11）"
+  },
+  {
+    d:"2026-12-27", src:"ミニマリストしぶのブログ · 2026-09-09",
+    title:"没有冰箱、不在家洗澡的极简主义者之夜（夜间流程实录）",
+    url:"https://sibu2.com/night-routine/",
+    text:"【背景】博主晚间流程的完整实录（2019 年 4 月视频的文字整理；如今住处和物品都变了，但思路没变）：家里没有冰箱，也从不在家洗澡。\n\n【回家 → 立刻出门】玄关常备一个「去健身房的袋子」，里面只有毛巾和换洗内裤。进门开灯、拎包、再出发：洗澡全靠健身房大浴场＋桑拿＋冷水池，这个习惯已坚持五六年；泡完顺路进超市，把晚饭买回来。\n【没有冰箱，所以只买今天的量】他一天只吃一餐（傍晚吃固体食物），所以每晚顺路只买当天吃得完的食材——这天是两包打折的鸡架，回去煮汤。一个巧妙的观察：夜里不想做饭，是因为人已经累了——那就先去泡澡，泡完身体重启，回来就做得动了。「把顺序换一下，事情就能持续下去。」到家第一件事，把用过的毛巾和内衣扔进滚筒洗烘机；洗衣排到第二天早上（夜里洗吵）。\n【做饭的三处合一】汤要煮 30 分钟，这段时间正好用吸顶投影看 YouTube／Netflix；厨房窄，洗衣机台面就当料理台；平底锅拆掉手柄直接当盘子用（西兰花＋切好的猪肉，加盖酱油蒸）；切好的生菜连袋当碗，倒进鲭鱼水煮罐头——罐头自带咸味，不用酱、不沾碗。一天一食，这一餐被他形容成「为了它活一天」的至福时刻。\n【洗碗只花 3 分钟】每天只出 1-2 件餐具，铁锅吃完立刻擦干防锈。他说得准：不是洗碗这件事烦，是碗太多才烦；持有物减少，家务本身就会变小。\n【放松模式＝脱到只剩内衣】饭后不立即睡。睡前绝不提前铺床垫——这个地方一旦变成「瘫着看片的地方」，身体就认不出它是睡觉的地方了。\n【枕边四样】①薰衣草精油（有助眠研究，实际闻着也放松）；②活页纸＋笔（睡前把想到的事和明早要做的事写下来，起床照着做，不用碰手机）；③早晨睁眼就喝的零咖啡因绿茶；④明早要穿的裤子（起床立刻换装）。一句话思路：让早晨的自己不需要做任何选择，前一晚就把一切放在手边。\n【收尾三件】刷牙不漱口，直接用冲牙器冲洗（一天两三次）；关掉大灯，只留玄关一盏暗橙光，手机定时一点自动熄灭，睡着也无妨；手机不带进卧室——它在枕边就忍不住摸，所以放到玄关充电的位置。睡时把灯调成水蓝色、亮度压到最低。\n\n【对我有用的三条】①手机别放枕边，充到门口去；②睡前把明天的事写在纸上，早上照做不犹豫；③顺序固定（先洗澡再干活）——难的只是开始那一下，顺序对了就能持续。\n【原文】https://sibu2.com/night-routine/（日文，2026-09-09）"
+  }
+];
+function renderRdng(){
+  const box = document.getElementById("rdngList");
+  box.innerHTML = RDNG.map((r,i)=>
+    `<div class="rhit" id="rhit${i}"><div class="rh"><i>▸</i><b>${esc(r.title)}</b><span class="rd2">${esc(r.d)}</span></div><div class="rbody"><div class="rsrc">${esc(r.src)}｜<a href="${esc(r.url)}" target="_blank" rel="noopener">原文链接</a></div><div class="rtxt">${esc(r.text)}</div></div></div>`).join("");
+  box.querySelectorAll(".rh").forEach((h,i)=>{
+    h.onclick = ()=>{ document.getElementById("rhit"+i).classList.toggle("open"); };
+  });
+}
+renderRdng();
 
 /* ===== 家人健康档案（对话维护） ===== */
 const HEALTH = [
