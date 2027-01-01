@@ -1192,7 +1192,7 @@ function nbRender(txt){
       }
       continue;
     }
-    if(/^\s*·/.test(L)){h+='<div class="nb-li"><span class="dot">·</span><span>'+esc(L.replace(/^\s*·\s?/,''))+'</span></div>';i++;continue;}
+    if(/^\s*·/.test(L)){var _bt=L.replace(/^\s*·\s?/,'');h+='<div class="nb-li"><span class="dot">·</span><span>'+(_bt.charAt(0)==='‼'?'<b style="color:#d0342c;font-weight:700">'+esc(_bt.slice(1))+'</b>':esc(_bt))+'</span></div>';i++;continue;}
     var T=L.trim();
     if(/^[一二三四五六七八九十]+、/.test(T)){
       var mm=/^([一二三四五六七八九十]+、)([\s\S]*)$/.exec(T),pre=mm[1],rest=mm[2],ci=rest.indexOf('：');
